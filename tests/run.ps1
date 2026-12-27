@@ -102,6 +102,8 @@ Assert-Equal (Test-Release ([pscustomobject]@{ tag_name = 'v2.0.0'; body = $null
 $profileFolder = $env:USERPROFILE
 $env:USERPROFILE = 'C:\Users\Someone'
 $url = Get-ProblemUrl $info '25H2 (26300.1)' "Not found & gone: 'c:\users\someone\a.txt'"
+# PowerShell 5.1 leaves these three as they are, which is just as valid.
+$url = $url.Replace('(', '%28').Replace(')', '%29').Replace("'", '%27')
 Assert-Equal $url 'https://github.com/someone/glassy/issues/new?template=problem.yml&version=1.9.0&windows=25H2%20%2826300.1%29&message=Not%20found%20%26%20gone%3A%20%27%25USERPROFILE%25%5Ca.txt%27' 'report without the user folder'
 $long = Get-ProblemUrl $info '25H2' (([string][char]0xE4) * 5000)
 Assert-Equal ($long.Length -le 2000 -and $long.Length -gt 1500) 'True' 'long messages are cut'
