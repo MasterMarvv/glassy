@@ -88,12 +88,44 @@
  ],
  "runs": [
   {
+   "id": 52184130887,
+   "name": "Issues",
+   "ref": "issue-sync",
+   "sha": "24f227e",
+   "status": "in_progress",
+   "conclusion": null
+  },
+  {
+   "id": 52183948822,
+   "name": "Windows test",
+   "ref": "windows-test",
+   "sha": "6e76637",
+   "status": "completed",
+   "conclusion": "success"
+  },
+  {
+   "id": 52183701830,
+   "name": "Build",
+   "ref": "main",
+   "sha": "777ca69",
+   "status": "completed",
+   "conclusion": "success"
+  },
+  {
+   "id": 52183686588,
+   "name": "Windows test",
+   "ref": "windows-test",
+   "sha": "6eb0893",
+   "status": "completed",
+   "conclusion": "success"
+  },
+  {
    "id": 52183528339,
    "name": "Issues",
    "ref": "issue-sync",
    "sha": "11616b3",
-   "status": "in_progress",
-   "conclusion": null
+   "status": "completed",
+   "conclusion": "success"
   },
   {
    "id": 52183477904,
