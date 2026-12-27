@@ -5,7 +5,7 @@ REPO = os.environ["GITHUB_REPOSITORY"]
 
 
 def api(path, method="GET", **fields):
-    command = ["gh", "api", f"repos/{REPO}/{path}", "--method", method]
+    command = ["gh", "api", f"repos/{REPO}/{path}".rstrip("/"), "--method", method]
     if method == "GET":
         command += ["--paginate", "--slurp"]
     else:
@@ -63,9 +63,13 @@ def status():
     return {"private": api("")[0]["private"], "issues": sorted(issues, key=lambda i: i["number"]), "runs": runs, "releases": releases}
 
 
-try:
-    with open("issues.json", encoding="utf-8") as f:
-        sync(json.load(f))
-finally:
-    with open("status.json", "w", encoding="utf-8") as f:
-        json.dump(status(), f, ensure_ascii=False, indent=1)
+state, errors = {}, []
+for step in (lambda: sync(json.load(open("issues.json", encoding="utf-8"))), lambda: state.update(status())):
+    try:
+        step()
+    except (Exception, SystemExit) as e:
+        errors.append(f"{type(e).__name__}: {e}")
+state["errors"] = errors
+with open("status.json", "w", encoding="utf-8") as f:
+    json.dump(state, f, ensure_ascii=False, indent=1)
+raise SystemExit("\n".join(errors) or 0)
