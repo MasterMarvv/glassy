@@ -23,7 +23,12 @@
    ],
    "milestone": null,
    "body": "**Gefunden in:** 1.0.0\n**Gelöst in:** offen\n\nDas Fenster war schon offen, als der Mod „Translucent Windows“ aktiv wurde: alter weißer Hintergrund, neue weiße Schrift.\n\n**Abhilfe:** Fenster schließen und neu öffnen.\n\n**Offen:** Reicht das bei allen klassischen Fenstern? Wenn nicht, liegt die Ursache woanders.",
-   "comments": []
+   "comments": [
+    {
+     "by": "github-actions[bot]",
+     "body": "Auf Windows Server 2025 (Build 26100, gleiche Oberfläche wie Windows 11) mit GitHub Actions geprüft: Ursache bestätigt. Ein Fenster, das beim Einschalten schon offen ist, zeigt weiße Schrift auf weißem Grund. Nach dem Schließen und Neuöffnen ist alles lesbar.\n\nBleibt offen, bis das auf einem normalen Windows-11-PC bestätigt ist."
+    }
+   ]
   },
   {
    "number": 3,
@@ -47,7 +52,12 @@
    ],
    "milestone": "1.1.0",
    "body": "**Geplant für:** 1.1.0\n\nEine App im Startmenü fragt das neueste Release ab, zeigt die Neuerungen, prüft den Download (SHA-256) und installiert ihn. Hell/Dunkel und ausgelassene Teile bleiben erhalten.",
-   "comments": []
+   "comments": [
+    {
+     "by": "github-actions[bot]",
+     "body": "Auf Windows Server 2025 (Build 26100, gleiche Oberfläche wie Windows 11) mit GitHub Actions geprüft: Update von 1.1.0 auf eine Testversion 1.2.0 mit nachgestelltem GitHub, Neustart der App, gespeicherte Auswahl bleibt erhalten, Wechsel zwischen Dunkel und Hell."
+    }
+   ]
   },
   {
    "number": 5,
@@ -59,7 +69,12 @@
    ],
    "milestone": "1.1.0",
    "body": "**Gefunden in:** 1.0.2\n**Geplant für:** 1.1.0\n\nDas Fenster mit den ausgeblendeten Symbolen hat Eckradius 25, die Kacheln darin haben den Windows-Standard. Die Kachel oben rechts ragt etwa 1,6 Einheiten über den Bogen.\n\n**Lösung:** Fenster 16, Kacheln 10.",
-   "comments": []
+   "comments": [
+    {
+     "by": "github-actions[bot]",
+     "body": "Auf Windows Server 2025 (Build 26100, gleiche Oberfläche wie Windows 11) mit GitHub Actions geprüft: Vorher schneidet der Bogen die Kachel ab, nachher liegt sie vollständig im Fenster."
+    }
+   ]
   },
   {
    "number": 6,
@@ -71,7 +86,12 @@
    ],
    "milestone": "1.1.0",
    "body": "**Gefunden in:** 1.0.2\n**Geplant für:** 1.1.0\n\nOhne gespeichertes Design galt das Entfernen immer als unvollständig. Sicherung und Einstellungen blieben liegen.",
-   "comments": []
+   "comments": [
+    {
+     "by": "github-actions[bot]",
+     "body": "Im Testaufbau ohne gespeichertes Design geprüft: Glassy wird vollständig entfernt und weist darauf hin, dass ein Design gewählt werden muss."
+    }
+   ]
   },
   {
    "number": 7,
@@ -88,12 +108,36 @@
  ],
  "runs": [
   {
+   "id": 52184514018,
+   "name": "Issues",
+   "ref": "issue-sync",
+   "sha": "515a218",
+   "status": "in_progress",
+   "conclusion": null
+  },
+  {
+   "id": 52184458020,
+   "name": "Build",
+   "ref": "v1.1.0",
+   "sha": "777ca69",
+   "status": "completed",
+   "conclusion": "success"
+  },
+  {
+   "id": 52184224618,
+   "name": "Windows test",
+   "ref": "windows-test",
+   "sha": "844b3c2",
+   "status": "completed",
+   "conclusion": "success"
+  },
+  {
    "id": 52184130887,
    "name": "Issues",
    "ref": "issue-sync",
    "sha": "24f227e",
-   "status": "in_progress",
-   "conclusion": null
+   "status": "completed",
+   "conclusion": "success"
   },
   {
    "id": 52183948822,
@@ -254,6 +298,18 @@
    ]
   }
  ],
- "releases": [],
+ "releases": [
+  {
+   "tag": "v1.1.0",
+   "draft": true,
+   "files": [
+    {
+     "name": "glassy-1.1.0.zip",
+     "digest": "sha256:431232f84a7b44905462066e4004897afab7c2f28b1b55dffcedad508e4261eb"
+    }
+   ],
+   "notes": "\nNew\n- A Glassy app in the start menu. It looks for new versions on GitHub and installs them, switches between dark and light, and removes Glassy. (#4)\n- \"Report a problem\" in the app opens a form on GitHub with the version and the last error message filled in. (#7)\n- The installer remembers the parts you left out with `-Skip`.\n- `-ModeOnly` switches between dark and light without touching anything else.\n\nFixed\n- Hidden tray icons: the highlight of an icon in the corner no longer sticks out of the rounded panel. (#5)\n- Removing Glassy works even if there was no theme to go back to. (#6)\n\n"
+  }
+ ],
  "errors": []
 }
