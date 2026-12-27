@@ -7,8 +7,15 @@
   "mods": [
     {
       "id": "windows-11-taskbar-styler",
-      "area": "Taskbar",
-      "settings": { "theme": "WindowGlass", "styleConstants[0]": "Background=$Frosted" }
+      "area": "Taskbar and hidden tray icons",
+      "settings": {
+        "theme": "WindowGlass",
+        "styleConstants[0]": "Background=$Frosted",
+        "controlStyles[0].target": "Border#OverflowFlyoutBackgroundBorder",
+        "controlStyles[0].styles[0]": "CornerRadius=16",
+        "controlStyles[1].target": "WrapGrid > ContentPresenter > SystemTray.NotifyIconView > Grid#ContainerGrid > Border#BackgroundBorder",
+        "controlStyles[1].styles[0]": "CornerRadius=10"
+      }
     },
     {
       "id": "taskbar-icon-size",

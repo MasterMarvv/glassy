@@ -35,9 +35,11 @@ If you already use Windhawk 1.x, update it to 2.0 first. Your mods and settings 
 
 ## Install
 
-1. Download the repository as a ZIP and extract it.
+1. Download `glassy-<version>.zip` from the [latest release](https://github.com/MasterMarvv/glassy/releases/latest) and extract it.
 2. Double-click `Install.cmd`.
 3. Confirm the administrator prompts (Rainmeter setup and Windhawk).
+
+You do not need the extracted folder afterwards. Everything else is in **Glassy** in the start menu.
 
 Options, from a terminal in the folder:
 
@@ -46,11 +48,22 @@ Options, from a terminal in the folder:
 .\Install.cmd -Skip Widgets,Windhawk
 ```
 
-`-Skip` accepts `Theme`, `AutoHide`, `Terminal`, `Widgets` and `Windhawk`. Run the installer again at any time to switch between dark and light.
+`-Skip` accepts `Theme`, `AutoHide`, `Terminal`, `Widgets` and `Windhawk`. Your choice is remembered; `-Skip None` installs everything again. `-Mode Light -ModeOnly` switches between dark and light and changes nothing else.
+
+## The Glassy app
+
+Open **Glassy** from the start menu to
+
+- **update:** it asks GitHub for the latest release, shows what is new and installs it when you click "Update now". The download is checked against the SHA-256 on GitHub, and your choices are kept.
+- **switch** between dark and light,
+- **report a problem:** a form on GitHub opens with the version, your Windows build and the last error message filled in. Nothing is sent before you submit it.
+- **remove** Glassy.
+
+It runs only while its window is open. Only then does Glassy contact GitHub (api.github.com). It sends nothing about you or your PC; as with any website, GitHub sees your IP address.
 
 ## Uninstall
 
-Double-click `Uninstall.cmd`. It restores the theme, wallpaper, taskbar behaviour and Windhawk mod settings you had before the first installation. Rainmeter and Windhawk stay installed; remove them under Settings > Apps if you do not need them.
+Click "Remove Glassy" in the app or double-click `Uninstall.cmd`. This restores the theme, wallpaper, taskbar behaviour and Windhawk mod settings you had before the first installation. Rainmeter and Windhawk stay installed; remove them under Settings > Apps if you do not need them.
 
 ## Make it yours
 
@@ -66,6 +79,12 @@ Double-click `Uninstall.cmd`. It restores the theme, wallpaper, taskbar behaviou
 - **Black or missing text in a classic window** (Control Panel, Registry Editor, ...): it was already open when the effect was switched on. Close it and open it again.
 - **Still hard to read or odd looking?** Disable the mod "Translucent Windows" in Windhawk first; it has the widest reach.
 - **After big Windows updates** a mod may need an update before its area looks right again.
+
+## Problems and releases
+
+Every problem is an [issue](https://github.com/MasterMarvv/glassy/issues). Its milestone names the release that solves it, and the [changelog](CHANGELOG.md) lists what each release changes.
+
+To publish a release, set the version in `glassy.json`, describe it in `CHANGELOG.md` and push the tag `v<version>`. The workflow runs the tests and creates a draft with the ZIP; the app finds it once you publish the draft.
 
 ## Tests
 

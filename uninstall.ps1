@@ -5,6 +5,7 @@
 param()
 
 . (Join-Path $PSScriptRoot 'scripts\common.ps1')
+trap { Write-InstallLog 'error' $_.Exception.Message; break }
 $paths = Get-GlassyPath
 if (-not (Test-Path $paths.State)) { Write-Note 'Glassy is not installed for this user.'; exit 1 }
 $state = Read-JsonFile $paths.State
@@ -40,7 +41,6 @@ if ($state.previousTheme -and (Test-Path $state.previousTheme)) {
     if (Set-WindowsTheme $PSScriptRoot $state.previousTheme) { Write-Ok 'Your previous theme is back.' }
     else { Write-Ok 'Your previous wallpaper, colours and mode are back.' }
 } else {
-    $complete = $false
     Write-Note 'No saved theme. Pick one under Settings > Personalization > Themes.'
 }
 foreach ($m in 'Dark', 'Light') {
@@ -48,7 +48,14 @@ foreach ($m in 'Dark', 'Light') {
 }
 
 if ($complete) {
-    Remove-Item $paths.State, $paths.Windhawk -Force -ErrorAction SilentlyContinue
+    Remove-Item $paths.State, $paths.Windhawk, $paths.Settings, $paths.Shortcut -Force -ErrorAction SilentlyContinue
+    # A virus scanner may hold on to a file for a moment, so try more than once.
+    for ($i = 0; $i -lt 10; $i++) {
+        $left = @($paths.App, $paths.Update | Where-Object { Test-Path $_ })
+        if (-not $left) { break }
+        if ($i) { Start-Sleep -Milliseconds 300 }
+        Remove-Item $left -Recurse -Force -ErrorAction SilentlyContinue
+    }
     Write-Host "`nDone." -ForegroundColor Cyan
     Write-Host "Your old wallpaper and theme file stay in $($paths.Backup) because Windows uses them."
 } else {

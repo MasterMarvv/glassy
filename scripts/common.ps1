@@ -6,9 +6,16 @@ $ErrorActionPreference = 'Stop'
 
 $script:PersonalizeKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
 
-function Write-Step([string]$Text) { Write-Host "`n$Text" -ForegroundColor Cyan }
-function Write-Ok([string]$Text) { Write-Host "  [ok] $Text" -ForegroundColor Green }
-function Write-Note([string]$Text) { Write-Host "  [!]  $Text" -ForegroundColor Yellow }
+# The Glassy app runs the installer without a window and follows it through this file.
+function Write-InstallLog([string]$Kind, [string]$Text) {
+    if (-not $env:GLASSY_LOG) { return }
+    try { [System.IO.File]::AppendAllText($env:GLASSY_LOG, "$Kind|$Text`n", (New-Object System.Text.UTF8Encoding($false))) }
+    catch { Write-Verbose "Log: $($_.Exception.Message)" }
+}
+
+function Write-Step([string]$Text) { Write-Host "`n$Text" -ForegroundColor Cyan; Write-InstallLog 'step' $Text }
+function Write-Ok([string]$Text) { Write-Host "  [ok] $Text" -ForegroundColor Green; Write-InstallLog 'ok' $Text }
+function Write-Note([string]$Text) { Write-Host "  [!]  $Text" -ForegroundColor Yellow; Write-InstallLog 'note' $Text }
 
 # ---- INI / .theme text (pure functions, covered by tests/run.ps1) ---------------------------
 
@@ -332,9 +339,48 @@ function Get-GlassyPath {
         Backup   = Join-Path $root 'backup'
         State    = Join-Path $root 'backup\state.json'
         Windhawk = Join-Path $root 'backup\windhawk.json'
+        Settings = Join-Path $root 'settings.json'
+        App      = Join-Path $root 'app'
+        Update   = Join-Path $root 'update'
+        Shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Glassy.lnk'
         Themes   = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Themes'
         Terminal = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows Terminal\Fragments\Glassy'
     }
+}
+
+# ---- the Glassy app (start menu entry, updates) -----------------------------------------------------
+
+# Copies everything the app and a later repair or removal need. Files that no longer exist are dropped.
+function Copy-GlassyApp([string]$Source, [string]$Target) {
+    $from = [System.IO.Path]::GetFullPath($Source).TrimEnd('\', '/')
+    $to = [System.IO.Path]::GetFullPath($Target).TrimEnd('\', '/')
+    if ($from -eq $to) { return }
+    $keep = @{}
+    foreach ($item in 'app', 'scripts', 'skins', 'terminal', 'wallpaper', 'windhawk', 'glassy.json', 'install.ps1', 'uninstall.ps1', 'LICENSE') {
+        $path = Join-Path $from $item
+        foreach ($file in @(Get-Item $path) + @(Get-ChildItem $path -Recurse -Force)) {
+            if ($file.PSIsContainer) { continue }
+            $relative = $file.FullName.Substring($from.Length + 1)
+            $copy = Join-Path $to $relative
+            $keep[$relative] = $true
+            New-Item -ItemType Directory -Force -Path (Split-Path $copy -Parent) | Out-Null
+            Copy-Item -LiteralPath $file.FullName -Destination $copy -Force
+        }
+    }
+    foreach ($file in Get-ChildItem $to -Recurse -Force) {
+        if (-not $file.PSIsContainer -and -not $keep.ContainsKey($file.FullName.Substring($to.Length + 1))) { Remove-Item -LiteralPath $file.FullName -Force }
+    }
+}
+
+# conhost --headless starts PowerShell without a console window flashing up.
+function New-GlassyShortcut([string]$Path, [string]$AppFolder) {
+    $link = (New-Object -ComObject WScript.Shell).CreateShortcut($Path)
+    $link.TargetPath = "$env:SystemRoot\System32\conhost.exe"
+    $link.Arguments = '--headless "{0}\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -Sta -ExecutionPolicy Bypass -File "{1}"' -f $env:SystemRoot, (Join-Path $AppFolder 'app\Glassy.ps1')
+    $link.WorkingDirectory = $env:SystemRoot
+    $link.IconLocation = "$(Join-Path $AppFolder 'app\glassy.ico'),0"
+    $link.Description = 'Glassy'
+    $link.Save()
 }
 
 # Windhawk needs administrator rights, everything else does not. Only that part is elevated.

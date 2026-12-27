@@ -35,9 +35,11 @@ Wer schon Windhawk 1.x nutzt, aktualisiert es vorher auf 2.0. Mods und Einstellu
 
 ## Installieren
 
-1. Repository als ZIP herunterladen und entpacken.
+1. `glassy-<Version>.zip` aus dem [neuesten Release](https://github.com/MasterMarvv/glassy/releases/latest) herunterladen und entpacken.
 2. `Install.cmd` doppelklicken.
 3. Die Administrator-Abfragen bestätigen (Rainmeter-Setup und Windhawk).
+
+Den entpackten Ordner braucht man danach nicht mehr. Alles Weitere steckt in **Glassy** im Startmenü.
 
 Optionen, im Terminal im entpackten Ordner:
 
@@ -46,11 +48,22 @@ Optionen, im Terminal im entpackten Ordner:
 .\Install.cmd -Skip Widgets,Windhawk
 ```
 
-`-Skip` kennt `Theme`, `AutoHide`, `Terminal`, `Widgets` und `Windhawk`. Zum Wechseln zwischen Dunkel und Hell den Installer einfach noch einmal starten.
+`-Skip` kennt `Theme`, `AutoHide`, `Terminal`, `Widgets` und `Windhawk`. Die Auswahl wird gemerkt; `-Skip None` installiert wieder alles. `-Mode Light -ModeOnly` wechselt nur zwischen Dunkel und Hell und lässt den Rest in Ruhe.
+
+## Die Glassy-App
+
+**Glassy** im Startmenü öffnen, um
+
+- **zu aktualisieren:** Die App fragt GitHub nach dem neuesten Release, zeigt die Neuerungen und installiert sie mit „Jetzt aktualisieren“. Der Download wird mit der SHA-256 auf GitHub verglichen, die eigene Auswahl bleibt erhalten.
+- zwischen Dunkel und Hell zu **wechseln**,
+- **ein Problem zu melden:** Es öffnet sich ein Formular auf GitHub, in dem Version, Windows-Build und letzte Fehlermeldung schon stehen. Gesendet wird erst beim Absenden.
+- Glassy zu **entfernen**.
+
+Die App läuft nur, solange ihr Fenster offen ist. Nur dann fragt Glassy bei GitHub (api.github.com) nach. Es schickt nichts über dich oder deinen PC mit; wie bei jeder Webseite sieht GitHub die IP-Adresse.
 
 ## Deinstallieren
 
-`Uninstall.cmd` doppelklicken. Design, Hintergrund, Taskleisten-Verhalten und Windhawk-Einstellungen sind danach wieder so wie vor der ersten Installation. Rainmeter und Windhawk bleiben installiert und lassen sich unter Einstellungen > Apps entfernen.
+In der App auf „Glassy entfernen“ klicken oder `Uninstall.cmd` doppelklicken. Design, Hintergrund, Taskleisten-Verhalten und Windhawk-Einstellungen sind danach wieder so wie vor der ersten Installation. Rainmeter und Windhawk bleiben installiert und lassen sich unter Einstellungen > Apps entfernen.
 
 ## Anpassen
 
@@ -66,6 +79,10 @@ Optionen, im Terminal im entpackten Ordner:
 - **Schwarze oder fehlende Schrift in einem klassischen Fenster** (Systemsteuerung, Registrierungs-Editor, ...): Es war schon offen, als der Effekt eingeschaltet wurde. Schließen und neu öffnen.
 - **Trotzdem schlecht lesbar oder seltsam?** Zuerst in Windhawk den Mod „Translucent Windows“ ausschalten, er greift am weitesten ein.
 - **Nach großen Windows-Updates** braucht ein Mod eventuell selbst ein Update, bis sein Bereich wieder stimmt.
+
+## Probleme und Releases
+
+Jedes Problem ist ein [Issue](https://github.com/MasterMarvv/glassy/issues). Dessen Meilenstein nennt das Release, das es löst, und das [Änderungsprotokoll](CHANGELOG.md) zeigt, was sich mit jedem Release ändert.
 
 ## Mitwirkende
 

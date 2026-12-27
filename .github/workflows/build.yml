@@ -1,0 +1,45 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Tests on Windows PowerShell 5.1
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File tests\run.ps1
+      - name: Tests on PowerShell 7
+        shell: cmd
+        run: pwsh -NoProfile -File tests\run.ps1
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The tag has to match the version in glassy.json
+        run: test "$(jq -r .version glassy.json)" = "${TAG#v}"
+      # The app looks for exactly this file name and compares the checksum GitHub calculates for it.
+      - run: git archive --format=zip --prefix=glassy/ --output="glassy-${TAG#v}.zip" HEAD
+      # The app shows these notes before it updates.
+      - name: Release notes from the changelog
+        run: |
+          awk -v version="## ${TAG#v}" '$0 == version { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"
+      - name: Create a draft, to be checked and published by hand
+        run: gh release create "$TAG" "glassy-${TAG#v}.zip" --draft --verify-tag --title "Glassy ${TAG#v}" --notes-file "$RUNNER_TEMP/notes.md"

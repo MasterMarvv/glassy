@@ -79,6 +79,79 @@ Assert-Equal (ConvertTo-Dword 'FFB39F1F') -5005537 'DWORD above 0x7FFFFFFF'
 $opens = @(Get-ChildItem $repo -Recurse -Include *.ps1 -Exclude run.ps1 | Select-String 'Start-Process.*(\.theme|\$theme|previousTheme)|ms-settings:|control\.exe|\.cpl|explorer\.exe|Shell\.Application')
 Assert-Equal $opens.Count 0 'nothing opens Settings, Control Panel or Explorer windows'
 
+Write-Host 'Updates from GitHub'
+. (Join-Path $repo 'scripts/update.ps1')
+foreach ($pair in @('v1.10.0', '1.10.0'), @('1.2.3', '1.2.3'), @('v2.0.0-beta.1', ''), @('latest', ''), @('v1.2', '')) { Assert-Equal (ConvertTo-GlassyVersion $pair[0]) $pair[1] "version '$($pair[0])'" }
+$info = [pscustomobject]@{ version = '1.9.0'; repository = 'someone/glassy' }
+$zipHash = 'a' * 64
+function New-TestRelease([string]$Tag, [string]$Name, $Digest, [string]$Repository = 'someone/glassy') {
+    $asset = [pscustomobject]@{ browser_download_url = "https://github.com/$Repository/releases/download/$Tag/$Name" }
+    if ($Digest) { $asset | Add-Member -NotePropertyName digest -NotePropertyValue $Digest }
+    return [pscustomobject]@{ tag_name = $Tag; body = " Notes`r`n"; assets = @($asset) }
+}
+function Get-LatestRelease([string]$Repository) { return $script:release }
+function Test-Release($Release) { $script:release = $Release; $r = Find-GlassyUpdate $info; return "$($r.State) $($r.Version) $([bool]$r.Url)" }
+Assert-Equal (Test-Release (New-TestRelease 'v1.10.0' 'glassy-1.10.0.zip' "sha256:$zipHash")) 'Available 1.10.0 True' '1.10.0 is newer than 1.9.0'
+Assert-Equal (Test-Release (New-TestRelease 'v1.9.0' 'glassy-1.9.0.zip' "sha256:$zipHash")) 'Current 1.9.0 False' 'same version'
+Assert-Equal (Test-Release (New-TestRelease 'v1.8.9' 'glassy-1.8.9.zip' "sha256:$zipHash")) 'Current 1.9.0 False' 'never goes back to an older version'
+Assert-Equal (Test-Release (New-TestRelease 'v2.0.0' 'glassy-2.0.0.zip' $null)) 'Available 2.0.0 False' 'no checksum: only the web page is offered'
+Assert-Equal (Test-Release (New-TestRelease 'v2.0.0' 'other.zip' "sha256:$zipHash")) 'Available 2.0.0 False' 'no matching file: only the web page is offered'
+Assert-Equal (Test-Release (New-TestRelease 'v2.0.0' 'glassy-2.0.0.zip' "sha256:$zipHash" 'evil/glassy')) 'Available 2.0.0 False' 'file from another repository is ignored'
+Assert-Equal (Test-Release ([pscustomobject]@{ tag_name = 'v2.0.0'; body = $null; assets = @() })) 'Available 2.0.0 False' 'release without files and notes'
+
+$profileFolder = $env:USERPROFILE
+$env:USERPROFILE = 'C:\Users\Someone'
+$url = Get-ProblemUrl $info '25H2 (26300.1)' "Not found & gone: 'c:\users\someone\a.txt'"
+Assert-Equal $url 'https://github.com/someone/glassy/issues/new?template=problem.yml&version=1.9.0&windows=25H2%20%2826300.1%29&message=Not%20found%20%26%20gone%3A%20%27%25USERPROFILE%25%5Ca.txt%27' 'report without the user folder'
+$long = Get-ProblemUrl $info '25H2' (([string][char]0xE4) * 5000)
+Assert-Equal ($long.Length -le 2000 -and $long.Length -gt 1500) 'True' 'long messages are cut'
+Assert-Equal ((Get-ProblemUrl $info '25H2' '') -match 'message') 'False' 'report without a message'
+$env:USERPROFILE = $profileFolder
+$form = Join-Path $repo '.github/ISSUE_TEMPLATE/problem.yml'
+if (Test-Path $form) {      # not part of the download
+    $fields = @([regex]::Matches([System.IO.File]::ReadAllText($form), '(?m)^\s+id: (\w+)') | ForEach-Object { $_.Groups[1].Value })
+    foreach ($field in 'version', 'windows', 'message') { Assert-Equal ($fields -contains $field) 'True' "the form on GitHub has the field $field" }
+}
+
+$work = Join-Path ([System.IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString('N'))
+$package = Join-Path $work 'package'
+Copy-GlassyApp $repo (Join-Path $package 'glassy')
+Compress-Archive -Path (Join-Path $package 'glassy') -DestinationPath (Join-Path $work 'release.zip')
+function Get-UpdateFile([string]$Url, [string]$Path) { Copy-Item (Join-Path $work 'release.zip') $Path }
+function Test-Download([string]$Version, [string]$Hash) {
+    try { return (Split-Path (Save-GlassyUpdate ([pscustomobject]@{ Version = $Version; Url = 'x'; Sha256 = $Hash }) (Join-Path $work 'update')) -Leaf) } catch { return $_.Exception.Message }
+}
+$own = (Read-JsonFile (Join-Path $repo 'glassy.json')).version
+$hash = (Get-FileHash (Join-Path $work 'release.zip') -Algorithm SHA256).Hash.ToLower()
+Assert-Equal (Test-Download $own $hash) 'glassy' 'download is unpacked'
+Assert-Equal ((Test-Download $own $zipHash) -match 'checksum') 'True' 'damaged download is refused'
+Assert-Equal (Test-Path (Join-Path $work 'update/files')) 'False' 'and not even unpacked'
+Assert-Equal ((Test-Download '99.0.0' $hash) -match 'different version') 'True' 'wrong version is refused'
+$old = Join-Path $package 'glassy/scripts/old.ps1'; Set-Content $old 'x'
+Copy-GlassyApp $repo (Join-Path $package 'glassy')
+Assert-Equal (Test-Path $old) 'False' 'files of the old version are dropped'
+foreach ($f in 'app/Glassy.ps1', 'app/window.xaml', 'app/strings.json', 'app/glassy.ico', 'scripts/windhawk.ps1', 'uninstall.ps1', 'wallpaper/glassy-dark.jpg') { Assert-Equal (Test-Path (Join-Path $package "glassy/$f")) 'True' "app folder has $f" }
+Remove-Item $work -Recurse -Force
+
+Write-Host 'App texts'
+$strings = Read-JsonFile (Join-Path $repo 'app/strings.json')
+$app = [System.IO.File]::ReadAllText((Join-Path $repo 'app/Glassy.ps1'))
+$used = @([regex]::Matches($app, "Strings\.(\w+)|Get-Text '(\w+)'") | ForEach-Object { $_.Groups[1].Value + $_.Groups[2].Value } | Select-Object -Unique)
+foreach ($language in 'en', 'de') {
+    $have = @($strings.$language.PSObject.Properties.Name)
+    Assert-Equal (@($used | Where-Object { $have -notcontains $_ }) -join ',') '' "$language has every text the app uses"
+    Assert-Equal (@($have | Where-Object { $used -notcontains $_ }) -join ',') '' "$language has no unused texts"
+    Assert-Equal (@($strings.$language.steps.PSObject.Properties.Name) -join ',') (@($strings.en.steps.PSObject.Properties.Name) -join ',') "$language names the same steps"
+}
+$steps = @(Get-ChildItem $repo -Recurse -Include install.ps1, uninstall.ps1 | Select-String "Write-Step ['""]([^'""]+)" | ForEach-Object { $_.Matches[0].Groups[1].Value })
+$prefixes = @($strings.en.steps.PSObject.Properties.Name)
+Assert-Equal (@($steps | Where-Object { $s = $_; -not @($prefixes | Where-Object { $s.StartsWith($_) }) }) -join ',') '' 'every installer step has a text'
+Assert-Equal (@($steps | Where-Object { $s = $_; @($prefixes | Where-Object { $s.StartsWith($_) }).Count -gt 1 }) -join ',') '' 'and only one that fits'
+$xaml = [xml][System.IO.File]::ReadAllText((Join-Path $repo 'app/window.xaml'))
+$names = @($xaml.SelectNodes('//*[@*[local-name()="Name"]]') | ForEach-Object { $_.GetAttribute('Name', 'http://schemas.microsoft.com/winfx/2006/xaml') })
+$wanted = @([regex]::Matches($app, '\$Ui\.(\w+)') | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique)
+Assert-Equal (@($wanted | Where-Object { $names -notcontains $_ -or $app -notmatch "'$_'" }) -join ',') '' 'the window has every element the app uses'
+
 Write-Host 'File encoding'
 $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString('N'))
 $umlaut = 'Wallpaper=C:\Users\J' + [char]0xFC + 'rgen\a.jpg'
@@ -86,6 +159,8 @@ foreach ($text in 'Wallpaper=C:\a.jpg', $umlaut) { Write-IniFile $tmp $text; Ass
 Remove-Item $tmp
 
 Write-Host 'Data files'
+$notes = [System.IO.File]::ReadAllText((Join-Path $repo 'CHANGELOG.md'))
+Assert-Equal ($notes -match "(?m)^## $([regex]::Escape($own))\r?$") 'True' "the changelog has a section for $own"
 $mods = Read-JsonFile (Join-Path $repo 'windhawk/mods.json')
 Assert-Equal (@($mods.mods | Select-Object -ExpandProperty id -Unique).Count) (@($mods.mods).Count) 'mod ids are unique'
 Assert-Equal ($mods.windhawk.sha256 -match '^[0-9a-f]{64}$') 'True' 'checksum format'

@@ -1,0 +1,27 @@
+name: Problem / Problem melden
+description: Something looks wrong or does not work / Etwas sieht falsch aus oder funktioniert nicht
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / Was ist passiert?
+      description: What did you do, what did you expect? A screenshot helps. / Was hast du gemacht, was hast du erwartet? Ein Screenshot hilft.
+    validations:
+      required: true
+  - type: textarea
+    id: message
+    attributes:
+      label: Message / Meldung
+      description: Filled in by the Glassy app if there was one. Please check it for personal data. / Trägt die Glassy-App ein, falls es eine gab. Bitte auf persönliche Daten prüfen.
+  - type: input
+    id: version
+    attributes:
+      label: Glassy version / Glassy-Version
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version / Windows-Version
+      description: Settings > System > About / Einstellungen > System > Info

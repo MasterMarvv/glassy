@@ -2,29 +2,40 @@
 .SYNOPSIS
     Installs the Glassy look for Windows 11.
 .PARAMETER Mode
-    Dark (default) or Light. Run again with the other value to switch.
+    Dark or Light. Without it, the last choice is used again (the first time: Dark).
 .PARAMETER Skip
-    Parts to leave out: Theme, AutoHide, Terminal, Widgets, Windhawk.
+    Parts to leave out: Theme, AutoHide, Terminal, Widgets, Windhawk. Also remembered; -Skip None installs everything.
+.PARAMETER ModeOnly
+    Only switches between dark and light (theme and widgets) and leaves everything else alone.
 .EXAMPLE
     .\install.ps1 -Mode Light -Skip Widgets,Windhawk
 #>
 param(
     [ValidateSet('Dark', 'Light')][string]$Mode = 'Dark',
-    [string[]]$Skip = @()
+    [string[]]$Skip = @(),
+    [switch]$ModeOnly
 )
 
 . (Join-Path $PSScriptRoot 'scripts\common.ps1')
+trap { Write-InstallLog 'error' $_.Exception.Message; break }
+$paths = Get-GlassyPath
 
+if (Test-Path $paths.Settings) {
+    $saved = Read-JsonFile $paths.Settings
+    if (-not $PSBoundParameters.ContainsKey('Mode')) { $Mode = $saved.mode }
+    if (-not $PSBoundParameters.ContainsKey('Skip')) { $Skip = @($saved.skip) }
+}
 # "-File install.ps1 -Skip A,B" arrives as one string, so split it here.
-$Skip = @($Skip | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+$Skip = @($Skip | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ -and $_ -ne 'None' })
 $parts = 'Theme', 'AutoHide', 'Terminal', 'Widgets', 'Windhawk'
 foreach ($s in $Skip) { if ($parts -notcontains $s) { throw "Unknown part '$s'. Valid: $($parts -join ', ')" } }
 
 $build = [int](Get-RegistryValue 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' 'CurrentBuildNumber')
 if ($build -lt 22621) { throw "Glassy needs Windows 11 22H2 (build 22621) or later. This is build $build." }
 
-$paths = Get-GlassyPath
 New-Item -ItemType Directory -Force -Path $paths.Root, $paths.Backup, $paths.Themes | Out-Null
+$choice = @{ mode = $Mode; skip = $Skip }
+if ($ModeOnly) { $Skip = @($Skip + 'AutoHide', 'Terminal', 'Windhawk') }
 
 # ---- remember the current look (first run only) -------------------------------------------------
 if (-not (Test-Path $paths.State)) {
@@ -79,6 +90,8 @@ if ($Skip -notcontains 'Theme') {
     if (Set-WindowsTheme $PSScriptRoot $theme) { Write-Ok 'Applied' }
     else { Write-Ok 'Applied (wallpaper, colours and mode were set directly)' }
 }
+
+Write-JsonFile $paths.Settings $choice      # after the theme, so the saved mode is the one on screen
 
 # ---- taskbar slides away and comes back on hover --------------------------------------------------
 if ($Skip -notcontains 'AutoHide') {
@@ -146,7 +159,13 @@ if ($Skip -notcontains 'Windhawk') {
     else { Write-Note "Not everything worked (code $code). You can run the installer again at any time." }
 }
 
+# ---- app: updates, dark/light, removal ----------------------------------------------------------------
+Write-Step 'Glassy app'
+Copy-GlassyApp $PSScriptRoot $paths.App
+New-GlassyShortcut $paths.Shortcut $paths.App
+Write-Ok "Version $((Read-JsonFile (Join-Path $PSScriptRoot 'glassy.json')).version). Look for Glassy in the start menu to update, switch or remove it."
+
 Write-Host "`nDone." -ForegroundColor Cyan
-Write-Host 'Classic windows that were already open (Control Panel, Registry Editor, Device Manager, ...) can be hard to read now:'
+Write-Host 'Classic windows that were already open (Control Panel, Registry Editor, ...) can be hard to read now:'
 Write-Host 'close and open them once. If something still looks old after that, sign out and in.'
-Write-Host 'To go back: Uninstall.cmd'
+Write-Host 'To go back: Uninstall.cmd, or the Glassy app in the start menu'
