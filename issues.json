@@ -1,0 +1,84 @@
+{
+ "milestones": [
+  {
+   "title": "1.0.1",
+   "state": "closed",
+   "description": "Design ohne Einstellungen-Fenster"
+  },
+  {
+   "title": "1.0.2",
+   "state": "closed",
+   "description": "Installer öffnet keine Fenster mehr"
+  },
+  {
+   "title": "1.1.0",
+   "state": "open",
+   "description": "Glassy-App mit Updates von GitHub"
+  }
+ ],
+ "issues": [
+  {
+   "title": "Beim Installieren öffnet sich das Einstellungen-Fenster",
+   "labels": [
+    "bug"
+   ],
+   "milestone": "1.0.1",
+   "state": "closed",
+   "body": "**Gefunden in:** 1.0.0\n**Gelöst in:** 1.0.1\n\n`Install.cmd` öffnete die Windows-Einstellungen, um das Design anzuwenden.\n\n**Lösung:** Das Design wird im Hintergrund angewendet und geprüft."
+  },
+  {
+   "title": "Programme und Features (appwiz.cpl): weiße Schrift auf weißem Grund",
+   "labels": [
+    "bug"
+   ],
+   "milestone": null,
+   "state": "open",
+   "body": "**Gefunden in:** 1.0.0\n**Gelöst in:** offen\n\nDas Fenster war schon offen, als der Mod „Translucent Windows“ aktiv wurde: alter weißer Hintergrund, neue weiße Schrift.\n\n**Abhilfe:** Fenster schließen und neu öffnen.\n\n**Offen:** Reicht das bei allen klassischen Fenstern? Wenn nicht, liegt die Ursache woanders."
+  },
+  {
+   "title": "Installer öffnet die alte Systemsteuerung",
+   "labels": [
+    "bug"
+   ],
+   "milestone": "1.0.2",
+   "state": "closed",
+   "body": "**Gefunden in:** 1.0.1\n**Gelöst in:** 1.0.2\n\n1.0.1 schloss und öffnete Seiten der Systemsteuerung selbst neu, um #2 zu umgehen.\n\n**Lösung:** Der Installer öffnet keine Fenster mehr. Ein Test stellt das sicher."
+  },
+  {
+   "title": "In der App auf GitHub nach Updates suchen und sie installieren",
+   "labels": [
+    "enhancement"
+   ],
+   "milestone": "1.1.0",
+   "state": "open",
+   "body": "**Geplant für:** 1.1.0\n\nEine App im Startmenü fragt das neueste Release ab, zeigt die Neuerungen, prüft den Download (SHA-256) und installiert ihn. Hell/Dunkel und ausgelassene Teile bleiben erhalten."
+  },
+  {
+   "title": "Ausgeblendete Tray-Symbole: Hervorhebung ragt über die runde Ecke",
+   "labels": [
+    "bug"
+   ],
+   "milestone": "1.1.0",
+   "state": "open",
+   "body": "**Gefunden in:** 1.0.2\n**Geplant für:** 1.1.0\n\nDas Fenster mit den ausgeblendeten Symbolen hat Eckradius 25, die Kacheln darin haben den Windows-Standard. Die Kachel oben rechts ragt etwa 1,6 Einheiten über den Bogen.\n\n**Lösung:** Fenster 16, Kacheln 10."
+  },
+  {
+   "title": "Glassy lässt sich nicht vollständig entfernen, wenn kein vorheriges Design gespeichert ist",
+   "labels": [
+    "bug"
+   ],
+   "milestone": "1.1.0",
+   "state": "open",
+   "body": "**Gefunden in:** 1.0.2\n**Geplant für:** 1.1.0\n\nOhne gespeichertes Design galt das Entfernen immer als unvollständig. Sicherung und Einstellungen blieben liegen."
+  },
+  {
+   "title": "Probleme aus der App heraus melden",
+   "labels": [
+    "enhancement"
+   ],
+   "milestone": "1.1.0",
+   "state": "open",
+   "body": "**Geplant für:** 1.1.0\n\n„Problem melden“ öffnet das GitHub-Formular mit Version, Windows-Build und letzter Fehlermeldung. Gesendet wird erst beim Absenden."
+  }
+ ]
+}
