@@ -53,11 +53,10 @@ def status():
               for i in pages("issues?state=all&per_page=100") if "pull_request" not in i]
     runs = [{"id": r["id"], "name": r["name"], "ref": r["head_branch"], "sha": r["head_sha"][:7], "status": r["status"], "conclusion": r["conclusion"]}
             for r in api("actions/runs?per_page=15")[0]["workflow_runs"]]
-    for r in runs:
-        if r["conclusion"] == "failure" and r["name"] != "Issues":
+    for r in [r for r in runs if r["name"] == "Build"][:1]:
+        if r["conclusion"] == "failure":
             log = subprocess.run(["gh", "run", "view", str(r["id"]), "--log-failed", "--repo", REPO], capture_output=True, text=True)
             r["log"] = (log.stdout or log.stderr).splitlines()[-150:]
-            break
     releases = [{"tag": r["tag_name"], "draft": r["draft"], "files": [{"name": a["name"], "digest": a.get("digest")} for a in r["assets"]], "notes": r["body"]}
                 for r in pages("releases?per_page=100")]
     return {"private": api("")[0]["private"], "issues": sorted(issues, key=lambda i: i["number"]), "runs": runs, "releases": releases}
