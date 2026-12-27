@@ -1,0 +1,131 @@
+{
+ "private": true,
+ "issues": [
+  {
+   "number": 1,
+   "title": "Beim Installieren öffnet sich das Einstellungen-Fenster",
+   "state": "closed",
+   "by": "github-actions[bot]",
+   "labels": [
+    "bug"
+   ],
+   "milestone": "1.0.1",
+   "body": "**Gefunden in:** 1.0.0\n**Gelöst in:** 1.0.1\n\n`Install.cmd` öffnete die Windows-Einstellungen, um das Design anzuwenden.\n\n**Lösung:** Das Design wird im Hintergrund angewendet und geprüft.",
+   "comments": []
+  },
+  {
+   "number": 2,
+   "title": "Programme und Features (appwiz.cpl): weiße Schrift auf weißem Grund",
+   "state": "open",
+   "by": "github-actions[bot]",
+   "labels": [
+    "bug"
+   ],
+   "milestone": null,
+   "body": "**Gefunden in:** 1.0.0\n**Gelöst in:** offen\n\nDas Fenster war schon offen, als der Mod „Translucent Windows“ aktiv wurde: alter weißer Hintergrund, neue weiße Schrift.\n\n**Abhilfe:** Fenster schließen und neu öffnen.\n\n**Offen:** Reicht das bei allen klassischen Fenstern? Wenn nicht, liegt die Ursache woanders.",
+   "comments": []
+  },
+  {
+   "number": 3,
+   "title": "Installer öffnet die alte Systemsteuerung",
+   "state": "closed",
+   "by": "github-actions[bot]",
+   "labels": [
+    "bug"
+   ],
+   "milestone": "1.0.2",
+   "body": "**Gefunden in:** 1.0.1\n**Gelöst in:** 1.0.2\n\n1.0.1 schloss und öffnete Seiten der Systemsteuerung selbst neu, um #2 zu umgehen.\n\n**Lösung:** Der Installer öffnet keine Fenster mehr. Ein Test stellt das sicher.",
+   "comments": []
+  },
+  {
+   "number": 4,
+   "title": "In der App auf GitHub nach Updates suchen und sie installieren",
+   "state": "open",
+   "by": "github-actions[bot]",
+   "labels": [
+    "enhancement"
+   ],
+   "milestone": "1.1.0",
+   "body": "**Geplant für:** 1.1.0\n\nEine App im Startmenü fragt das neueste Release ab, zeigt die Neuerungen, prüft den Download (SHA-256) und installiert ihn. Hell/Dunkel und ausgelassene Teile bleiben erhalten.",
+   "comments": []
+  },
+  {
+   "number": 5,
+   "title": "Ausgeblendete Tray-Symbole: Hervorhebung ragt über die runde Ecke",
+   "state": "open",
+   "by": "github-actions[bot]",
+   "labels": [
+    "bug"
+   ],
+   "milestone": "1.1.0",
+   "body": "**Gefunden in:** 1.0.2\n**Geplant für:** 1.1.0\n\nDas Fenster mit den ausgeblendeten Symbolen hat Eckradius 25, die Kacheln darin haben den Windows-Standard. Die Kachel oben rechts ragt etwa 1,6 Einheiten über den Bogen.\n\n**Lösung:** Fenster 16, Kacheln 10.",
+   "comments": []
+  },
+  {
+   "number": 6,
+   "title": "Glassy lässt sich nicht vollständig entfernen, wenn kein vorheriges Design gespeichert ist",
+   "state": "open",
+   "by": "github-actions[bot]",
+   "labels": [
+    "bug"
+   ],
+   "milestone": "1.1.0",
+   "body": "**Gefunden in:** 1.0.2\n**Geplant für:** 1.1.0\n\nOhne gespeichertes Design galt das Entfernen immer als unvollständig. Sicherung und Einstellungen blieben liegen.",
+   "comments": []
+  },
+  {
+   "number": 7,
+   "title": "Probleme aus der App heraus melden",
+   "state": "open",
+   "by": "github-actions[bot]",
+   "labels": [
+    "enhancement"
+   ],
+   "milestone": "1.1.0",
+   "body": "**Geplant für:** 1.1.0\n\n„Problem melden“ öffnet das GitHub-Formular mit Version, Windows-Build und letzter Fehlermeldung. Gesendet wird erst beim Absenden.",
+   "comments": []
+  }
+ ],
+ "runs": [
+  {
+   "id": 52183477904,
+   "name": "Issues",
+   "ref": "issue-sync",
+   "sha": "ed789a0",
+   "status": "in_progress",
+   "conclusion": null
+  },
+  {
+   "id": 52183399401,
+   "name": "Issues",
+   "ref": "issue-sync",
+   "sha": "f586e54",
+   "status": "completed",
+   "conclusion": "failure",
+   "log": [
+    "sync\tRun python3 sync.py\t﻿2026-12-27T22:47:07.0899050Z ##[group]Run python3 sync.py",
+    "sync\tRun python3 sync.py\t2026-12-27T22:47:07.0899759Z ^[[36;1mpython3 sync.py^[[0m",
+    "sync\tRun python3 sync.py\t2026-12-27T22:47:07.0940945Z shell: /usr/bin/bash -e {0}",
+    "sync\tRun python3 sync.py\t2026-12-27T22:47:07.0941565Z env:",
+    "sync\tRun python3 sync.py\t2026-12-27T22:47:07.0946039Z   GH_TOKEN: ***",
+    "sync\tRun python3 sync.py\t2026-12-27T22:47:07.0946546Z ##[endgroup]",
+    "sync\tRun python3 sync.py\t2026-12-27T22:47:22.7738791Z GET : gh: Not Found (HTTP 404) [{",
+    "sync\tRun python3 sync.py\t2026-12-27T22:47:22.7754502Z   \"message\": \"Not Found\",",
+    "sync\tRun python3 sync.py\t2026-12-27T22:47:22.7789349Z   \"documentation_url\": \"https://docs.github.com/rest\",",
+    "sync\tRun python3 sync.py\t2026-12-27T22:47:22.7799954Z   \"status\": \"404\"",
+    "sync\tRun python3 sync.py\t2026-12-27T22:47:22.7824585Z }]",
+    "sync\tRun python3 sync.py\t2026-12-27T22:47:22.7842372Z ##[error]Process completed with exit code 1."
+   ]
+  },
+  {
+   "id": 52183399309,
+   "name": "Build",
+   "ref": "main",
+   "sha": "7c58201",
+   "status": "completed",
+   "conclusion": "failure"
+  }
+ ],
+ "releases": [],
+ "errors": []
+}
