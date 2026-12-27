@@ -144,10 +144,9 @@ if ($Skip -notcontains 'Windhawk') {
     $code = Invoke-WindhawkScript $PSScriptRoot @('-Action', 'Install', '-StatePath', ('"{0}"' -f $paths.Windhawk))
     if ($code -eq 0) { Write-Ok 'All Windhawk mods are active.' }
     else { Write-Note "Not everything worked (code $code). You can run the installer again at any time." }
-    Update-ControlPanelWindow
 }
 
 Write-Host "`nDone." -ForegroundColor Cyan
-Write-Host 'Classic windows that were already open (Registry Editor, Device Manager, ...) can be hard to read now:'
+Write-Host 'Classic windows that were already open (Control Panel, Registry Editor, Device Manager, ...) can be hard to read now:'
 Write-Host 'close and open them once. If something still looks old after that, sign out and in.'
 Write-Host 'To go back: Uninstall.cmd'

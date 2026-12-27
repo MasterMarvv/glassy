@@ -309,29 +309,6 @@ function Set-WindowsTheme([string]$ScriptRoot, [string]$Path) {
     return $whole
 }
 
-# ---- Control Panel windows -------------------------------------------------------------------------
-
-function Get-ShellWindow { return @((New-Object -ComObject Shell.Application).Windows()) }
-function Open-ShellPath([string]$Path) { Start-Process -FilePath 'explorer.exe' -ArgumentList ('"shell:{0}"' -f $Path) }
-
-# A Control Panel page keeps the background and text colours it was opened with. If the glass effect is
-# switched on or off underneath it, old and new colours mix and the text becomes unreadable. So open
-# pages (Programs and Features, Network Connections, ...) are closed and opened again.
-function Update-ControlPanelWindow {
-    $count = 0
-    try {
-        foreach ($window in Get-ShellWindow) {
-            $path = $null
-            try { $path = [string]$window.Document.Folder.Self.Path } catch { $path = $null }
-            if ($path -notmatch '^::\{(26EE0668-A00A-44D7-9371-BEB064C98683|21EC2020-3AEA-1069-A2DD-08002B30309D)\}') { continue }
-            $window.Quit()
-            Open-ShellPath $path
-            $count++
-        }
-    } catch { Write-Verbose "Control Panel windows: $($_.Exception.Message)" }
-    if ($count) { Write-Ok "Reopened $count Control Panel window(s) so that they get the right colours" }
-}
-
 function Get-RainmeterExe {
     foreach ($dir in $env:ProgramFiles, $env:ProgramW6432) {
         if ($dir) { $exe = Join-Path $dir 'Rainmeter\Rainmeter.exe'; if (Test-Path $exe) { return $exe } }

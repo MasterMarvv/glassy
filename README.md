@@ -63,7 +63,7 @@ Double-click `Uninstall.cmd`. It restores the theme, wallpaper, taskbar behaviou
 
 - **Games with anti-cheat:** Windhawk works by loading code into running programs. Some anti-cheat systems object to that. Exclude the game in Windhawk's settings or close Windhawk before playing.
 - **Not everything can be glass:** programs that draw their own interface (Chrome, Discord, Office, ...) keep their solid background.
-- **Black or missing text in a classic window** (Control Panel, Registry Editor, ...): it was already open when the effect was switched on. Close it and open it again. The installer does this for Control Panel pages.
+- **Black or missing text in a classic window** (Control Panel, Registry Editor, ...): it was already open when the effect was switched on. Close it and open it again.
 - **Still hard to read or odd looking?** Disable the mod "Translucent Windows" in Windhawk first; it has the widest reach.
 - **After big Windows updates** a mod may need an update before its area looks right again.
 

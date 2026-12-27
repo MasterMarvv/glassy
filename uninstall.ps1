@@ -14,7 +14,6 @@ if (Test-Path $paths.Windhawk) {
     Write-Step 'Windhawk mods'
     $code = Invoke-WindhawkScript $PSScriptRoot @('-Action', 'Remove', '-StatePath', ('"{0}"' -f $paths.Windhawk))
     if ($code -eq 0) { Write-Ok 'Removed' } else { $complete = $false; Write-Note "Not everything was removed (code $code). Open Windhawk to check." }
-    Update-ControlPanelWindow
 }
 
 Write-Step 'Widgets'
