@@ -54,9 +54,9 @@ def status():
     runs = [{"id": r["id"], "name": r["name"], "ref": r["head_branch"], "sha": r["head_sha"][:7], "status": r["status"], "conclusion": r["conclusion"]}
             for r in api("actions/runs?per_page=15")[0]["workflow_runs"]]
     for r in runs:
-        if r["conclusion"] == "failure":
+        if r["conclusion"] == "failure" and r["name"] != "Issues":
             log = subprocess.run(["gh", "run", "view", str(r["id"]), "--log-failed", "--repo", REPO], capture_output=True, text=True)
-            r["log"] = (log.stdout or log.stderr).splitlines()[-60:]
+            r["log"] = (log.stdout or log.stderr).splitlines()[-150:]
             break
     releases = [{"tag": r["tag_name"], "draft": r["draft"], "files": [{"name": a["name"], "digest": a.get("digest")} for a in r["assets"]], "notes": r["body"]}
                 for r in pages("releases?per_page=100")]
