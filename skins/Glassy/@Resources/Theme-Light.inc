@@ -1,0 +1,11 @@
+[Variables]
+Backdrop=light.jpg
+Ink=18,44,56
+InkSoft=18,44,56,170
+Accent=0,126,148
+Warm=214,92,58
+Track=18,44,56,34
+TintTop=255,255,255,150
+TintBottom=255,255,255,70
+RimTop=255,255,255,235
+RimBottom=255,255,255,90

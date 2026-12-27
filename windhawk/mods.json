@@ -1,0 +1,53 @@
+{
+  "windhawk": {
+    "version": "2.0.0-beta.1",
+    "url": "https://github.com/ramensoftware/windhawk/releases/download/2.0.0-beta.1/windhawk_setup.exe",
+    "sha256": "c1b437e0a4684966aafa19a61f74994d069f72d602df273d7ebf7b6bc0fce4f4"
+  },
+  "mods": [
+    {
+      "id": "windows-11-taskbar-styler",
+      "area": "Taskbar",
+      "settings": { "theme": "WindowGlass", "styleConstants[0]": "Background=$Frosted" }
+    },
+    {
+      "id": "taskbar-icon-size",
+      "area": "Taskbar height (as recommended by the WindowGlass theme)",
+      "settings": { "TaskbarHeight": 70, "IconSize": 30, "TaskbarButtonWidth": 44, "IconSizeSmall": 20, "TaskbarButtonWidthSmall": 30 }
+    },
+    {
+      "id": "taskbar-auto-hide-speed",
+      "area": "Dock-like slide in and out",
+      "settings": { "showSpeedup": 120, "hideSpeedup": 100, "showEasing": "easeOutQuint", "hideEasing": "easeInOutCubic" }
+    },
+    {
+      "id": "windows-11-start-menu-styler",
+      "area": "Start menu and search",
+      "settings": { "theme": "WindowGlass", "styleConstants[0]": "Background=$Frosted" }
+    },
+    {
+      "id": "windows-11-notification-center-styler",
+      "area": "Notifications, calendar and quick settings",
+      "settings": { "theme": "WindowGlass", "styleConstants[0]": "Background=$Frosted" }
+    },
+    {
+      "id": "windows-11-file-explorer-styler",
+      "area": "File Explorer",
+      "settings": { "theme": "WindowGlass" }
+    },
+    {
+      "id": "windows-11-settings-styler",
+      "area": "Settings and built-in apps",
+      "settings": { "theme": "WindowGlass" },
+      "includeCustom": [
+        "CalculatorApp.exe", "Microsoft.Media.Player.exe", "SecHealthUI.exe", "Taskmgr.exe",
+        "Time.exe", "VoiceRecorder.exe", "WindowsCamera.exe", "WinStore.App.exe"
+      ]
+    },
+    {
+      "id": "translucent-windows",
+      "area": "Classic windows, dialogs and context menus",
+      "settings": { "BackgroundEffects.type": "acrylicsystem" }
+    }
+  ]
+}

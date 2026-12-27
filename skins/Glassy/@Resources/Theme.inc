@@ -1,0 +1,11 @@
+[Variables]
+Backdrop=dark.jpg
+Ink=244,250,252
+InkSoft=244,250,252,165
+Accent=88,204,220
+Warm=255,154,108
+Track=255,255,255,38
+TintTop=255,255,255,46
+TintBottom=120,170,190,18
+RimTop=255,255,255,150
+RimBottom=255,255,255,28
