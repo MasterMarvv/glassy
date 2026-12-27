@@ -75,9 +75,9 @@ if ($Skip -notcontains 'Theme') {
     $accent = @{ Dark = '1F9FB3'; Light = '007E94' }[$Mode]
     $theme = Join-Path $paths.Themes "Glassy $Mode.theme"
     Write-IniFile $theme (ConvertTo-GlassyTheme (Read-IniFile $base) $wallpaper $Mode $accent)
-    Start-Process $theme
-    Write-Ok 'Applied. Windows opens Settings while it switches - you can close that window.'
-    Start-Sleep -Seconds 4
+    Write-Host '  Applying in the background, this takes a few seconds ...'
+    if (Set-WindowsTheme $PSScriptRoot $theme) { Write-Ok 'Applied' }
+    else { Write-Ok 'Applied (wallpaper, colours and mode were set directly)' }
 }
 
 # ---- taskbar slides away and comes back on hover --------------------------------------------------
@@ -144,7 +144,10 @@ if ($Skip -notcontains 'Windhawk') {
     $code = Invoke-WindhawkScript $PSScriptRoot @('-Action', 'Install', '-StatePath', ('"{0}"' -f $paths.Windhawk))
     if ($code -eq 0) { Write-Ok 'All Windhawk mods are active.' }
     else { Write-Note "Not everything worked (code $code). You can run the installer again at any time." }
+    Update-ControlPanelWindow
 }
 
-Write-Host "`nDone. If something still looks old, sign out and in once." -ForegroundColor Cyan
+Write-Host "`nDone." -ForegroundColor Cyan
+Write-Host 'Classic windows that were already open (Registry Editor, Device Manager, ...) can be hard to read now:'
+Write-Host 'close and open them once. If something still looks old after that, sign out and in.'
 Write-Host 'To go back: Uninstall.cmd'

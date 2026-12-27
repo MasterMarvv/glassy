@@ -157,6 +157,181 @@ namespace Glassy {
 function Get-TaskbarAutoHide { Initialize-AppBarApi; return [Glassy.AppBar]::AutoHide }
 function Set-TaskbarAutoHide([bool]$Enabled) { Initialize-AppBarApi; [Glassy.AppBar]::AutoHide = $Enabled }
 
+# ---- applying a theme in the background ---------------------------------------------------------
+
+# The style numbers of a theme file -> center 0, tile 1, stretch 2, fit 3, fill 4, span 5
+function Get-WallpaperPosition([string]$Style, [string]$Tile) {
+    if ($Tile -eq '1') { return 1 }
+    switch ($Style) { '0' { return 0 } '2' { return 2 } '6' { return 3 } '22' { return 5 } default { return 4 } }
+}
+
+# What a .theme file asks for, as far as Glassy can check it or set it on its own.
+function Get-ThemeLook([string]$Text) {
+    $wallpaper = Get-IniValue $Text 'Control Panel\Desktop' 'Wallpaper'
+    if ($wallpaper) { $wallpaper = [Environment]::ExpandEnvironmentVariables($wallpaper) }
+    $accent = $null
+    if ("$(Get-IniValue $Text 'VisualStyles' 'ColorizationColor')" -match '^0x[0-9a-f]{2}([0-9a-f]{6})$') { $accent = $Matches[1].ToUpperInvariant() }
+    return @{
+        AppMode    = Get-IniValue $Text 'VisualStyles' 'AppMode'
+        SystemMode = Get-IniValue $Text 'VisualStyles' 'SystemMode'
+        Accent     = $accent
+        AutoAccent = ((Get-IniValue $Text 'VisualStyles' 'AutoColorization') -eq '1')
+        Wallpaper  = $wallpaper
+        Position   = Get-WallpaperPosition (Get-IniValue $Text 'Control Panel\Desktop' 'WallpaperStyle') (Get-IniValue $Text 'Control Panel\Desktop' 'TileWallpaper')
+        # Windows manages the picture itself for a slideshow or Spotlight.
+        Managed    = ($Text -match '(?m)^\s*\[Slideshow\]') -or ((Get-IniValue $Text 'Control Panel\Desktop' 'WindowsSpotlight') -eq '1')
+    }
+}
+
+# Eight shades as Windows stores them (red, green, blue, 0): three lighter, the accent, three darker, one spare.
+function Get-AccentPalette([string]$Accent) {
+    $rgb = foreach ($i in 0, 2, 4) { [Convert]::ToInt32($Accent.Substring($i, 2), 16) }
+    $bytes = New-Object System.Collections.Generic.List[byte]
+    foreach ($mix in 0.65, 0.42, 0.2, 0, -0.2, -0.4, -0.6, 0) {
+        foreach ($c in $rgb) {
+            if ($mix -ge 0) { $v = $c + (255 - $c) * $mix } else { $v = $c * (1 + $mix) }
+            $bytes.Add([byte][Math]::Round($v))
+        }
+        $bytes.Add([byte]0)
+    }
+    return , $bytes.ToArray()
+}
+
+# "AARRGGBB" -> the signed number the registry provider expects for a DWORD
+function ConvertTo-Dword([string]$Hex) { return [BitConverter]::ToInt32([BitConverter]::GetBytes([Convert]::ToUInt32($Hex, 16)), 0) }
+
+function Initialize-DesktopApi {
+    if ('Glassy.Desktop' -as [type]) { return }
+    Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+namespace Glassy {
+    [ComImport, Guid("B92B56A9-8B55-4E14-9A89-0199BBB6F93B"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IDesktopWallpaper {
+        void SetWallpaper([MarshalAs(UnmanagedType.LPWStr)] string monitor, [MarshalAs(UnmanagedType.LPWStr)] string path);
+        void GetWallpaper([MarshalAs(UnmanagedType.LPWStr)] string monitor, [MarshalAs(UnmanagedType.LPWStr)] out string path);
+        void GetMonitorDevicePathAt(uint index, out IntPtr path);
+        void GetMonitorDevicePathCount(out uint count);
+        void GetMonitorRECT([MarshalAs(UnmanagedType.LPWStr)] string monitor, IntPtr rect);
+        void SetBackgroundColor(uint color);
+        void GetBackgroundColor(out uint color);
+        void SetPosition(int position);
+    }
+    public static class Desktop {
+        [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        static extern IntPtr SendMessageTimeout(IntPtr window, uint message, IntPtr wParam, string lParam, uint flags, uint timeout, out IntPtr result);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        static extern bool SystemParametersInfo(uint action, uint param, string value, uint flags);
+
+        static IDesktopWallpaper Open() {
+            return (IDesktopWallpaper)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("C2CF3110-460E-4fc1-B9D0-8A1C0C9CC4BD"), true));
+        }
+        // Empty when the monitors show different pictures.
+        public static string GetWallpaper() { string path; Open().GetWallpaper(null, out path); return path ?? ""; }
+        public static void SetWallpaper(string path, int position) {
+            try {
+                IDesktopWallpaper d = Open();
+                d.SetPosition(position);
+                d.SetWallpaper(null, path);
+            } catch (Exception) {
+                if (!SystemParametersInfo(0x14, 0, path, 3)) throw;
+            }
+        }
+        // Tells the taskbar, Explorer and all open windows to read mode, colours and transparency again.
+        public static void Refresh() {
+            IntPtr result;
+            SendMessageTimeout((IntPtr)0xffff, 0x1A, IntPtr.Zero, "ImmersiveColorSet", 2, 1000, out result);
+        }
+    }
+}
+'@
+}
+
+function Get-DesktopWallpaper { Initialize-DesktopApi; try { return [Glassy.Desktop]::GetWallpaper() } catch { return '' } }
+function Set-DesktopWallpaper([string]$Path, [int]$Position) { Initialize-DesktopApi; [Glassy.Desktop]::SetWallpaper($Path, $Position) }
+function Update-DesktopColor { Initialize-DesktopApi; [Glassy.Desktop]::Refresh() }
+
+function Test-ThemeMode($Look) {
+    foreach ($pair in @('AppMode', 'AppsUseLightTheme'), @('SystemMode', 'SystemUsesLightTheme')) {
+        $want = $Look[$pair[0]]
+        if (-not $want) { continue }
+        if ([string](Get-RegistryValue $PersonalizeKey $pair[1]) -ne [string][int]($want -eq 'Light')) { return $false }
+    }
+    return $true
+}
+
+function Test-ThemeWallpaper($Look) {
+    if ($Look.Managed -or -not $Look.Wallpaper) { return $true }
+    return ((Get-DesktopWallpaper) -eq $Look.Wallpaper)
+}
+
+function Start-ThemeHelper([string]$ScriptRoot, [string]$Path) {
+    $argLine = '-NoProfile -Sta -ExecutionPolicy Bypass -File "{0}" -Path "{1}"' -f (Join-Path $ScriptRoot 'scripts\apply-theme.ps1'), $Path
+    try {
+        $p = Start-Process -FilePath "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -ArgumentList $argLine -WindowStyle Hidden -PassThru
+        if (-not $p.WaitForExit(45000)) { $p.Kill() }
+    } catch { Write-Verbose "Theme helper: $($_.Exception.Message)" }
+}
+
+function Set-ThemeModeDirectly($Look) {
+    if ($Look.AppMode) { Set-RegistryDword $PersonalizeKey 'AppsUseLightTheme' ([int]($Look.AppMode -eq 'Light')) }
+    if ($Look.SystemMode) { Set-RegistryDword $PersonalizeKey 'SystemUsesLightTheme' ([int]($Look.SystemMode -eq 'Light')) }
+    Set-RegistryDword 'HKCU:\Control Panel\Desktop' 'AutoColorization' ([int]$Look.AutoAccent)
+    if (-not $Look.Accent -or $Look.AutoAccent) { return }
+    $palette = Get-AccentPalette $Look.Accent
+    $abgr = { param($i) ConvertTo-Dword ('FF{0:X2}{1:X2}{2:X2}' -f $palette[$i + 2], $palette[$i + 1], $palette[$i]) }
+    $dwm = 'HKCU:\Software\Microsoft\Windows\DWM'
+    $explorer = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Accent'
+    Set-RegistryDword $dwm 'AccentColor' (& $abgr 12)
+    Set-RegistryDword $dwm 'ColorizationColor' (ConvertTo-Dword "C4$($Look.Accent)")
+    Set-RegistryDword $dwm 'ColorizationAfterglow' (ConvertTo-Dword "C4$($Look.Accent)")
+    Set-RegistryDword $explorer 'AccentColorMenu' (& $abgr 12)
+    Set-RegistryDword $explorer 'StartColorMenu' (& $abgr 16)
+    New-ItemProperty -Path $explorer -Name 'AccentPalette' -Value ([byte[]]$palette) -PropertyType Binary -Force | Out-Null
+}
+
+# Applies a .theme file without any window. Returns $true if Windows took over the theme as a whole,
+# $false if Glassy had to set wallpaper, colours or mode itself.
+function Set-WindowsTheme([string]$ScriptRoot, [string]$Path) {
+    $look = Get-ThemeLook (Read-IniFile $Path)
+    Start-ThemeHelper $ScriptRoot $Path
+    for ($i = 0; $i -lt 16 -and -not ((Test-ThemeMode $look) -and (Test-ThemeWallpaper $look)); $i++) { Start-Sleep -Milliseconds 500 }
+
+    $active = [System.IO.Path]::GetFileName([string](Get-RegistryValue 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes' 'CurrentTheme'))
+    $whole = ($active -eq [System.IO.Path]::GetFileName($Path)) -and (Test-ThemeMode $look)
+    if (-not $whole) { Set-ThemeModeDirectly $look }
+    if (-not (Test-ThemeWallpaper $look)) {
+        $whole = $false
+        try { Set-DesktopWallpaper $look.Wallpaper $look.Position }
+        catch { Write-Note "Windows refused the wallpaper. You can set it yourself: $($look.Wallpaper)" }
+    }
+    Update-DesktopColor
+    return $whole
+}
+
+# ---- Control Panel windows -------------------------------------------------------------------------
+
+function Get-ShellWindow { return @((New-Object -ComObject Shell.Application).Windows()) }
+function Open-ShellPath([string]$Path) { Start-Process -FilePath 'explorer.exe' -ArgumentList ('"shell:{0}"' -f $Path) }
+
+# A Control Panel page keeps the background and text colours it was opened with. If the glass effect is
+# switched on or off underneath it, old and new colours mix and the text becomes unreadable. So open
+# pages (Programs and Features, Network Connections, ...) are closed and opened again.
+function Update-ControlPanelWindow {
+    $count = 0
+    try {
+        foreach ($window in Get-ShellWindow) {
+            $path = $null
+            try { $path = [string]$window.Document.Folder.Self.Path } catch { $path = $null }
+            if ($path -notmatch '^::\{(26EE0668-A00A-44D7-9371-BEB064C98683|21EC2020-3AEA-1069-A2DD-08002B30309D)\}') { continue }
+            $window.Quit()
+            Open-ShellPath $path
+            $count++
+        }
+    } catch { Write-Verbose "Control Panel windows: $($_.Exception.Message)" }
+    if ($count) { Write-Ok "Reopened $count Control Panel window(s) so that they get the right colours" }
+}
+
 function Get-RainmeterExe {
     foreach ($dir in $env:ProgramFiles, $env:ProgramW6432) {
         if ($dir) { $exe = Join-Path $dir 'Rainmeter\Rainmeter.exe'; if (Test-Path $exe) { return $exe } }

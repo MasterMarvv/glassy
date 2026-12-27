@@ -66,6 +66,31 @@ Assert-Equal (ConvertTo-GlassyTheme $t 'C:\new.jpg' 'Dark' '1F9FB3') $t 'convert
 $min = ConvertTo-GlassyTheme "[Theme]`r`n" 'C:\n.jpg' 'Light' '007E94'
 Assert-Equal (Get-IniValue $min 'VisualStyles' 'AppMode') 'Light' 'missing sections are added'
 
+Write-Host 'Applying without Settings'
+$look = Get-ThemeLook $t
+Assert-Equal "$($look.AppMode) $($look.SystemMode) $($look.Accent) $($look.AutoAccent) $($look.Wallpaper) $($look.Position) $($look.Managed)" 'Dark Dark 1F9FB3 False C:\new.jpg 4 False' 'look of the Glassy theme'
+$look = Get-ThemeLook $base
+Assert-Equal "$($look.Accent) $($look.AutoAccent) $($look.Position) $($look.Managed)" '0078D7 True 2 True' 'look of a slideshow theme'
+Assert-Equal (Get-WallpaperPosition '0' '1') 1 'tiled wallpaper'
+$palette = Get-AccentPalette '1F9FB3'
+Assert-Equal $palette.Count 32 'palette size'
+Assert-Equal ($palette[12..15] -join ' ') '31 159 179 0' 'palette contains the accent colour'
+Assert-Equal (ConvertTo-Dword 'FFB39F1F') -5005537 'DWORD above 0x7FFFFFFF'
+$opens = @(Get-ChildItem $repo -Recurse -Include *.ps1 -Exclude run.ps1 | Select-String 'Start-Process.*(\.theme|\$theme|previousTheme)|ms-settings:|control\.exe')
+Assert-Equal $opens.Count 0 'nothing opens the Settings window'
+
+Write-Host 'Reopening Control Panel pages'
+$script:log = @()
+function New-TestWindow([string]$Path) {
+    $w = [pscustomobject]@{ Document = [pscustomobject]@{ Folder = [pscustomobject]@{ Self = [pscustomobject]@{ Path = $Path } } } }
+    return ($w | Add-Member -MemberType ScriptMethod -Name Quit -Value { $script:log += 'quit' } -PassThru)
+}
+$programs = '::{26EE0668-A00A-44D7-9371-BEB064C98683}\0\::{7B81BE6A-CE2B-4676-A29E-EB907A5126C5}'
+function Get-ShellWindow { return @((New-TestWindow 'C:\Users'), (New-TestWindow $programs), [pscustomobject]@{ Document = $null }, (New-TestWindow '::{20D04FE0-3AEA-1069-A2D8-08002B30309D}')) }
+function Open-ShellPath([string]$Path) { $script:log += "open $Path" }
+Update-ControlPanelWindow | Out-Null
+Assert-Equal ($script:log -join '; ') "quit; open $programs" 'only Control Panel pages are reopened'
+
 Write-Host 'File encoding'
 $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString('N'))
 $umlaut = 'Wallpaper=C:\Users\J' + [char]0xFC + 'rgen\a.jpg'

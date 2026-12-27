@@ -63,7 +63,8 @@ Optionen, im Terminal im entpackten Ordner:
 
 - **Spiele mit Anti-Cheat:** Windhawk lädt Code in laufende Programme. Manche Anti-Cheat-Systeme stören sich daran. Das Spiel in den Windhawk-Einstellungen ausschließen oder Windhawk vorher beenden.
 - **Nicht alles kann Glas werden:** Programme mit eigener Oberfläche (Chrome, Discord, Office, ...) behalten ihren festen Hintergrund.
-- **Schlecht lesbar oder sieht seltsam aus?** Zuerst in Windhawk den Mod „Translucent Windows“ ausschalten, er greift am weitesten ein.
+- **Schwarze oder fehlende Schrift in einem klassischen Fenster** (Systemsteuerung, Registrierungs-Editor, ...): Es war schon offen, als der Effekt eingeschaltet wurde. Schließen und neu öffnen. Bei Seiten der Systemsteuerung macht das der Installer selbst.
+- **Trotzdem schlecht lesbar oder seltsam?** Zuerst in Windhawk den Mod „Translucent Windows“ ausschalten, er greift am weitesten ein.
 - **Nach großen Windows-Updates** braucht ein Mod eventuell selbst ein Update, bis sein Bereich wieder stimmt.
 
 ## Mitwirkende

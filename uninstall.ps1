@@ -14,6 +14,7 @@ if (Test-Path $paths.Windhawk) {
     Write-Step 'Windhawk mods'
     $code = Invoke-WindhawkScript $PSScriptRoot @('-Action', 'Remove', '-StatePath', ('"{0}"' -f $paths.Windhawk))
     if ($code -eq 0) { Write-Ok 'Removed' } else { $complete = $false; Write-Note "Not everything was removed (code $code). Open Windhawk to check." }
+    Update-ControlPanelWindow
 }
 
 Write-Step 'Widgets'
@@ -36,9 +37,9 @@ Set-RegistryDword $PersonalizeKey 'EnableTransparency' $state.enableTransparency
 Set-RegistryDword $PersonalizeKey 'ColorPrevalence' $state.colorPrevalence
 if ($state.previousTheme -and (Test-Path $state.previousTheme)) {
     # Keep theme and wallpaper: Windows goes on using both files.
-    Start-Process $state.previousTheme
-    Start-Sleep -Seconds 4
-    Write-Ok 'Your previous theme is back.'
+    Write-Host '  Restoring in the background, this takes a few seconds ...'
+    if (Set-WindowsTheme $PSScriptRoot $state.previousTheme) { Write-Ok 'Your previous theme is back.' }
+    else { Write-Ok 'Your previous wallpaper, colours and mode are back.' }
 } else {
     $complete = $false
     Write-Note 'No saved theme. Pick one under Settings > Personalization > Themes.'
