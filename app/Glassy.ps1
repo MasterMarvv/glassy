@@ -1,5 +1,7 @@
 # The Glassy window: checks GitHub for a new version, installs it, switches between dark and light, removes Glassy.
-# Started by the start menu entry. Runs on Windows PowerShell 5.1. Keep this file ASCII only (texts: strings.json).
+# Started by the start menu entry, or with -Setup by the setup EXE to install the files next to it.
+# Runs on Windows PowerShell 5.1. Keep this file ASCII only (texts: strings.json).
+param([switch]$Setup)
 
 $root = Split-Path $PSScriptRoot -Parent
 . (Join-Path $root 'scripts\common.ps1')
@@ -11,19 +13,22 @@ $script:Info = Read-JsonFile (Join-Path $root 'glassy.json')
 $script:Found = $null         # the last answer from GitHub
 $script:Busy = $false
 $script:Installing = $false   # closing the window now would leave a half finished installation unnoticed
+$script:Installed = $false    # only with -Setup
 $script:Mode = 'Dark'
 $script:Problem = ''         # the last error, for "Report a problem"
 $all = Read-JsonFile (Join-Path $PSScriptRoot 'strings.json')
 $script:Strings = $all.en
 if ((Get-UICulture).TwoLetterISOLanguageName -eq 'de') { $script:Strings = $all.de }
 
-$mutex = New-Object System.Threading.Mutex($false, 'Local\Glassy.App')
+$title = $(if ($Setup) { 'Glassy Setup' } else { 'Glassy' })
+$mutex = New-Object System.Threading.Mutex($false, $(if ($Setup) { 'Local\Glassy.Setup' } else { 'Local\Glassy.App' }))
 $first = try { $mutex.WaitOne(0) } catch [System.Threading.AbandonedMutexException] { $true }
-if (-not $first) { [void](New-Object -ComObject WScript.Shell).AppActivate('Glassy'); exit 0 }
+if (-not $first) { [void](New-Object -ComObject WScript.Shell).AppActivate($title); exit 0 }
 
 # ---- window -------------------------------------------------------------------------------------------
 
 $script:Window = [Windows.Markup.XamlReader]::Parse([System.IO.File]::ReadAllText((Join-Path $PSScriptRoot 'window.xaml')))
+$Window.Title = $title
 $script:Ui = @{}
 foreach ($name in 'Logo', 'VersionText', 'StatusTitle', 'StatusText', 'Progress', 'NotesBox', 'NotesText', 'UpdateButtons', 'UpdateButton', 'CheckButton', 'ModeLabel', 'DarkChoice', 'LightChoice', 'RemoveButton', 'PageButton', 'ReportButton') {
     $Ui[$name] = $Window.FindName($name)
@@ -250,13 +255,39 @@ function Restart-App {
 }
 
 function Start-Mode([string]$NewMode) {
-    if ($Busy -or $NewMode -eq $Mode) { return }
+    if ($Setup -or $Busy -or $NewMode -eq $Mode) { return }      # the setup reads the choice when it starts
     Set-Busy $true
     Show-Status $Strings.switching
     Start-Installer (Join-Path $root 'install.ps1') "-Mode $NewMode -ModeOnly" {
         param($code, $notes)
         if ($code -eq 0) { Complete-Work $Strings.switched $notes; return }
         Set-Busy $false; Show-Mode; Show-Problem $Strings.failed '' $notes
+    }
+}
+
+# The two steps of the setup EXE: the button installs first and opens the installed app afterwards.
+function Show-Setup {
+    Show-Status (Get-Text 'setup' $Info.version) $Strings.setupText
+    $Ui.UpdateButton.Content = $Strings.install
+    Set-Visible $Ui.UpdateButton $true
+}
+
+function Start-Setup {
+    if ($Busy) { return }
+    if ($Installed) { Restart-App; return }
+    Set-Busy $true
+    Show-Status (Get-Text 'installing' $Info.version)
+    $choice = $(if ($Ui.LightChoice.IsChecked) { 'Light' } else { 'Dark' })
+    # Without -Skip the installer leaves out the same parts as last time.
+    Start-Installer (Join-Path $root 'install.ps1') "-Mode $choice" {
+        param($code, $notes)
+        if ($code -ne 0) { Set-Busy $false; Show-Problem $Strings.failed '' $notes; return }
+        $script:Installed = $true
+        Complete-Work (Get-Text 'updated' $Info.version) $notes
+        if (-not $notes) { Show-Status $Ui.StatusTitle.Text $Strings.setupDone }
+        foreach ($name in 'DarkChoice', 'LightChoice') { $Ui[$name].IsEnabled = $false }
+        $Ui.UpdateButton.Content = $Strings.openApp
+        Set-Visible $Ui.UpdateButton $true
     }
 }
 
@@ -294,12 +325,13 @@ $Ui.LightChoice.Content = $Strings.light
 $Ui.RemoveButton.Content = $Strings.remove
 $Ui.PageButton.Content = $Strings.page
 $Ui.ReportButton.Content = $Strings.report
+foreach ($name in 'CheckButton', 'RemoveButton') { Set-Visible $Ui[$name] (-not $Setup) }
 Show-Version
 Show-Mode
 Set-WindowColor
 
 $Ui.CheckButton.Add_Click({ Start-Check })
-$Ui.UpdateButton.Add_Click({ Start-Update })
+$Ui.UpdateButton.Add_Click({ if ($Setup) { Start-Setup } else { Start-Update } })
 $Ui.DarkChoice.Add_Click({ Start-Mode 'Dark' })
 $Ui.LightChoice.Add_Click({ Start-Mode 'Light' })
 $Ui.RemoveButton.Add_Click({ Start-Removal })
@@ -314,7 +346,7 @@ $Window.Add_ContentRendered({
     # Started through conhost, Windows may open the window behind the others.
     $Window.Topmost = $true; $Window.Topmost = $false
     [void]$Window.Activate()
-    Start-Check
+    if ($Setup) { Show-Setup } else { Start-Check }
 })
 $Window.Add_Closing({ param($source, $e) if ($Installing) { $e.Cancel = $true } })
 [void]$Window.ShowDialog()

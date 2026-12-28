@@ -2,6 +2,17 @@
 
 Problems and ideas are collected as [issues](https://github.com/MasterMarvv/glassy/issues). Every entry here belongs to the release that solves it.
 
+## 1.2.0
+
+New
+- `glassy-<version>-setup.exe` installs Glassy with a double-click, without extracting anything. The ZIP stays available, and the app keeps using it for updates. (#9)
+
+Changed
+- The start menu and search sit right above the taskbar instead of floating over it. (#11)
+
+Fixed
+- User name and password fields on web pages are no longer black in Royal TS, Chrome and Edge. (#13)
+
 ## 1.1.1
 
 Fixed

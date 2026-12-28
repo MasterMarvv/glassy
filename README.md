@@ -35,13 +35,15 @@ If you already use Windhawk 1.x, update it to 2.0 first. Your mods and settings 
 
 ## Install
 
-1. Download `glassy-<version>.zip` from the [latest release](https://github.com/MasterMarvv/glassy/releases/latest) and extract it.
-2. Double-click `Install.cmd`.
+1. Download `glassy-<version>-setup.exe` from the [latest release](https://github.com/MasterMarvv/glassy/releases/latest) and double-click it.
+2. Choose dark or light and click "Install".
 3. Confirm the administrator prompts (Rainmeter setup and Windhawk).
 
-You do not need the extracted folder afterwards. Everything else is in **Glassy** in the start menu.
+The setup is not signed, so Windows may warn about an unknown publisher: "More info", then "Run anyway". If you prefer to see what runs, download `glassy-<version>.zip` instead, extract it and double-click `Install.cmd`. Both contain the same files.
 
-Options, from a terminal in the folder:
+You do not need the downloaded files afterwards. Everything else is in **Glassy** in the start menu.
+
+Options, from a terminal in the extracted folder. The setup EXE takes the same ones and then installs without its window:
 
 ```
 .\Install.cmd -Mode Light
@@ -77,6 +79,7 @@ Click "Remove Glassy" in the app or double-click `Uninstall.cmd`. This restores 
 - **Games with anti-cheat:** Windhawk works by loading code into running programs. Some anti-cheat systems object to that. Exclude the game in Windhawk's settings or close Windhawk before playing.
 - **Not everything can be glass:** programs that draw their own interface (Chrome, Discord, Office, ...) keep their solid background.
 - **Black or missing text in a classic window** (Control Panel, Registry Editor, ...): it was already open when the effect was switched on. Close it and open it again.
+- **Black input fields on web pages:** "Translucent Windows" reports dark system colours to programs, and browsers use them for fields without a colour of their own. Royal TS, Chrome and Edge are exempt for that reason; add other programs under "Process Rules" of the mod in Windhawk.
 - **Still hard to read or odd looking?** Disable the mod "Translucent Windows" in Windhawk first; it has the widest reach.
 - **After big Windows updates** a mod may need an update before its area looks right again.
 
@@ -84,13 +87,15 @@ Click "Remove Glassy" in the app or double-click `Uninstall.cmd`. This restores 
 
 Every problem is an [issue](https://github.com/MasterMarvv/glassy/issues). Its milestone names the release that solves it, and the [changelog](CHANGELOG.md) lists what each release changes.
 
-To publish a release, set the version in `glassy.json`, describe it in `CHANGELOG.md` and push the tag `v<version>`. The workflow runs the tests and creates a draft with the ZIP; the app finds it once you publish the draft.
+To publish a release, set the version in `glassy.json`, describe it in `CHANGELOG.md` and push the tag `v<version>`. The workflow runs the tests and creates a draft with the ZIP and the setup EXE; the app finds it once you publish the draft.
 
 ## Tests
 
 ```
 powershell -ExecutionPolicy Bypass -File tests\run.ps1
 ```
+
+`setup\build.ps1` builds the ZIP and the setup EXE from the last commit, with the compiler that is part of Windows. `tests\setup.ps1` runs the finished EXE; it changes the installation of the current user.
 
 ## Credits
 
