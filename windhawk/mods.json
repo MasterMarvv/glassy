@@ -64,7 +64,21 @@
     {
       "id": "translucent-windows",
       "area": "Classic windows, dialogs and context menus",
-      "settings": { "BackgroundEffects.type": "acrylicsystem" }
+      "settings": {
+        "BackgroundEffects.type": "acrylicsystem",
+        "RuledPrograms[0].target": "Notepad.exe",
+        "RuledPrograms[0].RenderingMod.ThemeBackground": 0,
+        "RuledPrograms[0].RenderingMod.AccentColorControls": 0,
+        "RuledPrograms[0].BackgroundEffects.type": "none",
+        "RuledPrograms[1].target": "RoyalTS.exe",
+        "RuledPrograms[1].RenderingMod.ThemeBackground": 0,
+        "RuledPrograms[1].RenderingMod.AccentColorControls": 0,
+        "RuledPrograms[1].BackgroundEffects.type": "none",
+        "RuledPrograms[2].target": "RoyalTS_Chromium_WP.exe",
+        "RuledPrograms[2].RenderingMod.ThemeBackground": 0,
+        "RuledPrograms[2].RenderingMod.AccentColorControls": 0,
+        "RuledPrograms[2].BackgroundEffects.type": "none"
+      }
     }
   ]
 }

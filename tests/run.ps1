@@ -173,6 +173,11 @@ foreach ($mod in $mods.mods) {
     $noStyles = @($keys | Where-Object { $_ -match '^(controlStyles\[\d+\])\.target$' -and $keys -notcontains "$($Matches[1]).styles[0]" })
     Assert-Equal ($noStyles -join ',') '' "$($mod.id): every target has a style"
 }
+$rules = ($mods.mods | Where-Object { $_.id -eq 'translucent-windows' }).settings
+foreach ($exe in 'RoyalTS.exe', 'RoyalTS_Chromium_WP.exe') {
+    $rule = @($rules.PSObject.Properties | Where-Object { $_.Value -eq $exe } | ForEach-Object { $_.Name -replace '\.target$', '' })
+    Assert-Equal "$($rule.Count) $($rules."$($rule[0]).RenderingMod.ThemeBackground")" '1 0' "$exe keeps the normal system colours"
+}
 Assert-Equal ($mods.windhawk.sha256 -match '^[0-9a-f]{64}$') 'True' 'checksum format'
 $term = Read-JsonFile (Join-Path $repo 'terminal/glassy.json')
 $names = @($term.schemes | ForEach-Object { $_.name })
