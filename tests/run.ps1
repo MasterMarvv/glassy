@@ -174,7 +174,7 @@ foreach ($mod in $mods.mods) {
     Assert-Equal ($noStyles -join ',') '' "$($mod.id): every target has a style"
 }
 $rules = ($mods.mods | Where-Object { $_.id -eq 'translucent-windows' }).settings
-foreach ($exe in 'RoyalTS.exe', 'RoyalTS_Chromium_WP.exe') {
+foreach ($exe in 'RoyalTS.exe', 'RoyalTS_Chromium_WP.exe', 'chrome.exe', 'msedge.exe', 'msedgewebview2.exe') {
     $rule = @($rules.PSObject.Properties | Where-Object { $_.Value -eq $exe } | ForEach-Object { $_.Name -replace '\.target$', '' })
     Assert-Equal "$($rule.Count) $($rules."$($rule[0]).RenderingMod.ThemeBackground")" '1 0' "$exe keeps the normal system colours"
 }

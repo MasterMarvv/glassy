@@ -11,7 +11,7 @@ Changed
 - The start menu and search sit right above the taskbar instead of floating over it. (#11)
 
 Fixed
-- Royal TS: user name and password fields on web pages are no longer black. (#13)
+- User name and password fields on web pages are no longer black in Royal TS, Chrome and Edge. (#13)
 
 ## 1.1.1
 

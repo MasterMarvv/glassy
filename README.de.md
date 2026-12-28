@@ -79,7 +79,7 @@ In der App auf „Glassy entfernen“ klicken oder `Uninstall.cmd` doppelklicken
 - **Spiele mit Anti-Cheat:** Windhawk lädt Code in laufende Programme. Manche Anti-Cheat-Systeme stören sich daran. Das Spiel in den Windhawk-Einstellungen ausschließen oder Windhawk vorher beenden.
 - **Nicht alles kann Glas werden:** Programme mit eigener Oberfläche (Chrome, Discord, Office, ...) behalten ihren festen Hintergrund.
 - **Schwarze oder fehlende Schrift in einem klassischen Fenster** (Systemsteuerung, Registrierungs-Editor, ...): Es war schon offen, als der Effekt eingeschaltet wurde. Schließen und neu öffnen.
-- **Schwarze Eingabefelder auf Webseiten:** „Translucent Windows“ meldet Programmen dunkle Systemfarben, und Browser nehmen sie für Felder ohne eigene Farbe. Royal TS ist deshalb ausgenommen; weitere Programme lassen sich in Windhawk unter „Process Rules“ des Mods eintragen.
+- **Schwarze Eingabefelder auf Webseiten:** „Translucent Windows“ meldet Programmen dunkle Systemfarben, und Browser nehmen sie für Felder ohne eigene Farbe. Royal TS, Chrome und Edge sind deshalb ausgenommen; weitere Programme lassen sich in Windhawk unter „Process Rules“ des Mods eintragen.
 - **Trotzdem schlecht lesbar oder seltsam?** Zuerst in Windhawk den Mod „Translucent Windows“ ausschalten, er greift am weitesten ein.
 - **Nach großen Windows-Updates** braucht ein Mod eventuell selbst ein Update, bis sein Bereich wieder stimmt.
 
