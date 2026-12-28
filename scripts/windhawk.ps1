@@ -78,7 +78,11 @@ function Install-Mods {
             if (-not $installed.ContainsKey($mod.id)) { Invoke-Cli @('mod', 'install', $mod.id, '--disabled') | Out-Null }
 
             $settings = (Invoke-Cli @('mod', 'settings', 'defaults', $mod.id)).settings
-            foreach ($p in $mod.settings.PSObject.Properties) { $settings | Add-Member -NotePropertyName $p.Name -NotePropertyValue $p.Value -Force }
+            foreach ($p in $mod.settings.PSObject.Properties) {
+                # Mods do not resolve %SystemRoot% themselves.
+                $value = if ($p.Value -is [string]) { [Environment]::ExpandEnvironmentVariables($p.Value) } else { $p.Value }
+                $settings | Add-Member -NotePropertyName $p.Name -NotePropertyValue $value -Force
+            }
             Write-ModSettings $mod.id $settings
             if ($mod.PSObject.Properties['includeCustom']) {
                 $own = @($state.mods.PSObject.Properties[$mod.id].Value.includeCustom | Where-Object { $_ })

@@ -9,10 +9,12 @@ New
 
 Changed
 - The start menu and search sit right above the taskbar instead of floating over it. (#11)
+- The glass effect for classic windows only applies to the programs of Windows itself. Other programs keep their normal colours, so their text stays readable. (#17)
 
 Fixed
 - User name and password fields on web pages are no longer black in Royal TS, Chrome and Edge. (#13)
 - The hidden taskbar comes back along the whole bottom edge again, not only in the middle. The areas beside it stay clickable while it is visible. A small background program takes care of that. (#15)
+- Text in installers such as the one of iTunes is no longer almost white on white. (#17)
 
 ## 1.1.1
 
