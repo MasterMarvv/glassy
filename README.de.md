@@ -17,7 +17,7 @@ Milchglas-Optik für das ganze Windows 11: Hintergrund, Taskleiste, Startmenü, 
 | Taskleiste | Schwebende Glasleiste, die verschwindet und wieder hochfährt, sobald die Maus den unteren Rand berührt. Daneben lässt sich weiter alles anklicken |
 | Startmenü, Suche, Benachrichtigungen, Schnelleinstellungen | Glasflächen |
 | Explorer, Einstellungen, Task-Manager, Rechner, Store, ... | Durchscheinender Hintergrund |
-| Klassische Fenster, Dialoge, Kontextmenüs | Acryl-Hintergrund |
+| Klassische Fenster, Dialoge und Kontextmenüs von Windows selbst | Acryl-Hintergrund |
 | Windows Terminal | Acryl und passende Farbschemata |
 | Desktop | Uhr, System- und Medien-Widget auf echtem Milchglas |
 
@@ -80,7 +80,7 @@ In der App auf „Glassy entfernen“ klicken oder `Uninstall.cmd` doppelklicken
 - **Spiele mit Anti-Cheat:** Windhawk lädt Code in laufende Programme. Manche Anti-Cheat-Systeme stören sich daran. Das Spiel in den Windhawk-Einstellungen ausschließen oder Windhawk vorher beenden.
 - **Nicht alles kann Glas werden:** Programme mit eigener Oberfläche (Chrome, Discord, Office, ...) behalten ihren festen Hintergrund.
 - **Schwarze oder fehlende Schrift in einem klassischen Fenster** (Systemsteuerung, Registrierungs-Editor, ...): Es war schon offen, als der Effekt eingeschaltet wurde. Schließen und neu öffnen.
-- **Schwarze Eingabefelder auf Webseiten:** „Translucent Windows“ meldet Programmen dunkle Systemfarben, und Browser nehmen sie für Felder ohne eigene Farbe. Royal TS, Chrome und Edge sind deshalb ausgenommen; weitere Programme lassen sich in Windhawk unter „Process Rules“ des Mods eintragen.
+- **Andere Programme behalten ihr normales Aussehen:** „Translucent Windows“ meldet dunkle Systemfarben, dadurch waren Schrift in Installern und Felder auf Webseiten unlesbar. Glassy nutzt den Mod deshalb nur für Programme im Windows-Ordner. Weitere Programme lassen sich in Windhawk unter „Process Rules“ des Mods eintragen.
 - **Trotzdem schlecht lesbar oder seltsam?** Zuerst in Windhawk den Mod „Translucent Windows“ ausschalten, er greift am weitesten ein.
 - **Nach großen Windows-Updates** braucht ein Mod eventuell selbst ein Update, bis sein Bereich wieder stimmt.
 

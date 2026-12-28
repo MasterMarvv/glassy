@@ -193,9 +193,13 @@ foreach ($mod in $mods.mods) {
     Assert-Equal ($noStyles -join ',') '' "$($mod.id): every target has a style"
 }
 $rules = ($mods.mods | Where-Object { $_.id -eq 'translucent-windows' }).settings
-foreach ($exe in 'RoyalTS.exe', 'RoyalTS_Chromium_WP.exe', 'chrome.exe', 'msedge.exe', 'msedgewebview2.exe') {
-    $rule = @($rules.PSObject.Properties | Where-Object { $_.Value -eq $exe } | ForEach-Object { $_.Name -replace '\.target$', '' })
-    Assert-Equal "$($rule.Count) $($rules."$($rule[0]).RenderingMod.ThemeBackground")" '1 0' "$exe keeps the normal system colours"
+Assert-Equal "$($rules.'RenderingMod.ThemeBackground') $($rules.'BackgroundEffects.type')" '0 none' 'other programs keep the normal system colours'
+# The first rule that fits wins, so the exceptions have to come before the Windows folder.
+$targets = @($rules.PSObject.Properties | Where-Object { $_.Name -like 'RuledPrograms*.target' } | ForEach-Object { $_.Value })
+Assert-Equal $targets[-1] '%SystemRoot%' 'the rule for the Windows folder comes last'
+Assert-Equal $rules."RuledPrograms[$($targets.Count - 1)].RenderingMod.ThemeBackground" '1' 'and switches the effect on'
+foreach ($exe in 'msiexec.exe', 'msedgewebview2.exe') {
+    Assert-Equal $rules."RuledPrograms[$([array]::IndexOf($targets, $exe))].RenderingMod.ThemeBackground" '0' "$exe keeps the normal system colours"
 }
 Assert-Equal ($mods.windhawk.sha256 -match '^[0-9a-f]{64}$') 'True' 'checksum format'
 $term = Read-JsonFile (Join-Path $repo 'terminal/glassy.json')
