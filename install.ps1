@@ -97,7 +97,7 @@ Write-JsonFile $paths.Settings $choice      # after the theme, so the saved mode
 if ($Skip -notcontains 'AutoHide') {
     Write-Step 'Taskbar'
     Set-TaskbarAutoHide $true
-    Write-Ok 'Hides itself. Move the mouse to the middle of the bottom edge to bring it back.'
+    Write-Ok 'Hides itself. Move the mouse to the bottom edge to bring it back.'
 }
 
 # ---- Windows Terminal -------------------------------------------------------------------------------
@@ -157,6 +157,11 @@ if ($Skip -notcontains 'Windhawk') {
     $code = Invoke-WindhawkScript $PSScriptRoot @('-Action', 'Install', '-StatePath', ('"{0}"' -f $paths.Windhawk))
     if ($code -eq 0) { Write-Ok 'All Windhawk mods are active.' }
     else { Write-Note "Not everything worked (code $code). You can run the installer again at any time." }
+
+    try {
+        Install-TaskbarEdge $PSScriptRoot $paths.Edge
+        Write-Ok 'The hidden taskbar comes back along the whole bottom edge.'
+    } catch { Write-Note "The hidden taskbar only comes back in the middle of the bottom edge: $($_.Exception.Message)" }
 }
 
 # ---- app: updates, dark/light, removal ----------------------------------------------------------------

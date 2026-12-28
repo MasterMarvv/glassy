@@ -11,6 +11,9 @@ if (-not (Test-Path $paths.State)) { Write-Note 'Glassy is not installed for thi
 $state = Read-JsonFile $paths.State
 $complete = $true
 
+try { Remove-TaskbarEdge $paths.Edge }
+catch { $complete = $false; Write-Note "Taskbar helper: $($_.Exception.Message)" }
+
 if (Test-Path $paths.Windhawk) {
     Write-Step 'Windhawk mods'
     $code = Invoke-WindhawkScript $PSScriptRoot @('-Action', 'Remove', '-StatePath', ('"{0}"' -f $paths.Windhawk))
