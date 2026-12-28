@@ -108,12 +108,28 @@
  ],
  "runs": [
   {
+   "id": 52193932383,
+   "name": "Issues",
+   "ref": "issue-sync",
+   "sha": "a5ff73e",
+   "status": "in_progress",
+   "conclusion": null
+  },
+  {
+   "id": 52193907419,
+   "name": "Windows test",
+   "ref": "windows-test",
+   "sha": "1ad649f",
+   "status": "in_progress",
+   "conclusion": null
+  },
+  {
    "id": 52184630484,
    "name": "Issues",
    "ref": "issue-sync",
    "sha": "adecb1f",
-   "status": "in_progress",
-   "conclusion": null
+   "status": "completed",
+   "conclusion": "success"
   },
   {
    "id": 52184514018,
