@@ -96,7 +96,8 @@
    ],
    "milestone": "1.1.1",
    "state": "open",
-   "body": "**Gefunden in:** 1.1.0 (seit 1.0.0)\n**Geplant für:** 1.1.1\n\nSobald die Taskleiste hochfährt, lässt sich links und rechts von ihr nichts mehr anklicken.\n\n**Ursache:** Das Fenster der Taskleiste ist weiterhin so breit wie der Bildschirm. Sichtbar ist nur das Glas in der Mitte, die durchsichtigen Ränder fangen die Klicks ab.\n\n**Idee:** `clickThroughTaskbar` im Mod „Windows 11 Taskbar Styler“ einschalten. Zu prüfen: Die Leiste muss weiterhin zuverlässig hochkommen."
+   "body": "**Gefunden in:** 1.1.0 (seit 1.0.0)\n**Geplant für:** 1.1.1\n\nSobald die Taskleiste hochfährt, lässt sich links und rechts von ihr nichts mehr anklicken.\n\n**Ursache:** Das Fenster der Taskleiste ist weiterhin so breit wie der Bildschirm. Sichtbar ist nur das Glas in der Mitte, die durchsichtigen Ränder fangen die Klicks ab.\n\n**Idee:** `clickThroughTaskbar` im Mod „Windows 11 Taskbar Styler“ einschalten. Zu prüfen: Die Leiste muss weiterhin zuverlässig hochkommen.",
+   "comment": "Auf Windows Server 2025 (Build 26100, gleiche Oberfläche wie Windows 11) mit GitHub Actions nachgestellt und geprüft.\n\n- **Vorher:** Klicks links und rechts landen bei der Taskleiste, beim Fenster dahinter kommt keiner an.\n- **Nachher:** Beide Klicks kommen an.\n- **Nebenwirkung:** Die ausgeblendete Leiste kommt nur noch hoch, wenn die Maus den unteren Rand im Bereich der Leiste berührt, nicht mehr ganz außen in den Ecken."
   }
  ]
 }
