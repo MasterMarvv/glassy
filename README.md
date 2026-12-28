@@ -14,7 +14,7 @@ A frosted glass look for all of Windows 11 - wallpaper, taskbar, Start, notifica
 | Area | How |
 | --- | --- |
 | Wallpaper, accent colour, dark/light | A regular Windows theme in Settings > Personalization > Themes |
-| Taskbar | Floating glass bar that slides away and comes back when the mouse touches the bottom edge below it. The areas beside it stay clickable |
+| Taskbar | Floating glass bar that slides away and comes back when the mouse touches the bottom edge. The areas beside it stay clickable |
 | Start, search, notifications, quick settings | Glass panels |
 | File Explorer, Settings, Task Manager, Calculator, Store, ... | Translucent background |
 | Classic windows, dialogs, context menus | Acrylic background |
@@ -61,7 +61,7 @@ Open **Glassy** from the start menu to
 - **report a problem:** a form on GitHub opens with the version, your Windows build and the last error message filled in. Nothing is sent before you submit it.
 - **remove** Glassy.
 
-It runs only while its window is open. Only then does Glassy contact GitHub (api.github.com). It sends nothing about you or your PC; as with any website, GitHub sees your IP address.
+The app runs only while its window is open. Only then does Glassy contact GitHub (api.github.com). It sends nothing about you or your PC; as with any website, GitHub sees your IP address.
 
 ## Uninstall
 
@@ -76,6 +76,7 @@ Click "Remove Glassy" in the app or double-click `Uninstall.cmd`. This restores 
 
 ## Good to know
 
+- **One small program keeps running:** `GlassyTaskbarEdge.exe` starts with Windows and makes the hidden taskbar come back along the whole bottom edge. The installer compiles it on your PC from [scripts/taskbar-edge.cs](scripts/taskbar-edge.cs). It has no window and does not use the network.
 - **Games with anti-cheat:** Windhawk works by loading code into running programs. Some anti-cheat systems object to that. Exclude the game in Windhawk's settings or close Windhawk before playing.
 - **Not everything can be glass:** programs that draw their own interface (Chrome, Discord, Office, ...) keep their solid background.
 - **Black or missing text in a classic window** (Control Panel, Registry Editor, ...): it was already open when the effect was switched on. Close it and open it again.

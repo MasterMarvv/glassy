@@ -12,6 +12,7 @@ Changed
 
 Fixed
 - User name and password fields on web pages are no longer black in Royal TS, Chrome and Edge. (#13)
+- The hidden taskbar comes back along the whole bottom edge again, not only in the middle. The areas beside it stay clickable while it is visible. A small background program takes care of that. (#15)
 
 ## 1.1.1
 

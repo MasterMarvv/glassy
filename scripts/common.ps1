@@ -342,6 +342,7 @@ function Get-GlassyPath {
         Settings = Join-Path $root 'settings.json'
         App      = Join-Path $root 'app'
         Update   = Join-Path $root 'update'
+        Edge     = Join-Path $root 'bin\GlassyTaskbarEdge.exe'
         Shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Glassy.lnk'
         Themes   = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Themes'
         Terminal = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows Terminal\Fragments\Glassy'
@@ -381,6 +382,38 @@ function New-GlassyShortcut([string]$Path, [string]$AppFolder) {
     $link.IconLocation = "$(Join-Path $AppFolder 'app\glassy.ico'),0"
     $link.Description = 'Glassy'
     $link.Save()
+}
+
+# ---- taskbar edge: a small background program, see taskbar-edge.cs --------------------------------------
+
+$script:RunKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+
+function Stop-TaskbarEdge([string]$Exe) {
+    if (-not (Test-Path $Exe)) { return }
+    $p = Start-Process -FilePath $Exe -ArgumentList '-stop' -PassThru
+    if (-not $p.WaitForExit(10000)) { $p.Kill() }
+}
+
+# Compiled here instead of downloaded, so that the source is all there is to trust.
+function Install-TaskbarEdge([string]$ScriptRoot, [string]$Exe) {
+    $csc = 'Framework64', 'FrameworkArm64', 'Framework' | ForEach-Object { Join-Path $env:SystemRoot "Microsoft.NET\$_\v4.0.30319\csc.exe" } |
+        Where-Object { Test-Path $_ } | Select-Object -First 1
+    if (-not $csc) { throw 'The C# compiler of Windows is missing.' }
+    Stop-TaskbarEdge $Exe
+    New-Item -ItemType Directory -Force -Path (Split-Path $Exe -Parent) | Out-Null
+    $source = Join-Path $ScriptRoot 'scripts\taskbar-edge.cs'
+    $result = & $csc /nologo /target:winexe /platform:anycpu /optimize+ /warnaserror+ "/out:$Exe" $source
+    if ($LASTEXITCODE) { throw "The taskbar helper could not be compiled: $($result -join ' ')" }
+    if (-not (Test-Path $RunKey)) { New-Item -Path $RunKey -Force | Out-Null }      # missing on a fresh account
+    New-ItemProperty -Path $RunKey -Name 'GlassyTaskbarEdge' -Value "`"$Exe`"" -PropertyType String -Force | Out-Null
+    Start-Process -FilePath $Exe
+}
+
+function Remove-TaskbarEdge([string]$Exe) {
+    Remove-ItemProperty -Path $RunKey -Name 'GlassyTaskbarEdge' -ErrorAction SilentlyContinue
+    Stop-TaskbarEdge $Exe
+    $folder = Split-Path $Exe -Parent
+    if (Test-Path $folder) { Remove-Item $folder -Recurse -Force }
 }
 
 # Windhawk needs administrator rights, everything else does not. Only that part is elevated.

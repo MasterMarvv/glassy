@@ -132,8 +132,27 @@ Assert-Equal ((Test-Download '99.0.0' $hash) -match 'different version') 'True' 
 $old = Join-Path $package 'glassy/scripts/old.ps1'; Set-Content $old 'x'
 Copy-GlassyApp $repo (Join-Path $package 'glassy')
 Assert-Equal (Test-Path $old) 'False' 'files of the old version are dropped'
-foreach ($f in 'app/Glassy.ps1', 'app/window.xaml', 'app/strings.json', 'app/glassy.ico', 'scripts/windhawk.ps1', 'uninstall.ps1', 'wallpaper/glassy-dark.jpg') { Assert-Equal (Test-Path (Join-Path $package "glassy/$f")) 'True' "app folder has $f" }
+foreach ($f in 'app/Glassy.ps1', 'app/window.xaml', 'app/strings.json', 'app/glassy.ico', 'scripts/windhawk.ps1', 'scripts/taskbar-edge.cs', 'uninstall.ps1', 'wallpaper/glassy-dark.jpg') { Assert-Equal (Test-Path (Join-Path $package "glassy/$f")) 'True' "app folder has $f" }
 Remove-Item $work -Recurse -Force
+
+if ($env:OS -eq 'Windows_NT') {
+    Write-Host 'Taskbar edge'
+    $RunKey = "HKCU:\Software\GlassyTest-$([guid]::NewGuid().ToString('N'))"      # not the real autostart
+    $exe = Join-Path ([System.IO.Path]::GetTempPath()) "$([guid]::NewGuid().ToString('N'))\GlassyTaskbarEdge.exe"
+    function Get-EdgeCount { return @(Get-Process GlassyTaskbarEdge -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe }).Count }
+    if (Get-Process GlassyTaskbarEdge -ErrorAction SilentlyContinue) { Write-Host '  skipped, Glassy is running on this PC' }
+    else {
+        Install-TaskbarEdge $repo $exe
+        Install-TaskbarEdge $repo $exe
+        Start-Process $exe -Wait
+        Start-Sleep -Seconds 1
+        Assert-Equal (Get-EdgeCount) 1 'compiles, replaces itself and runs once'
+        Assert-Equal (Get-ItemProperty $RunKey).GlassyTaskbarEdge "`"$exe`"" 'starts with Windows'
+        Remove-TaskbarEdge $exe
+        Assert-Equal "$(Get-EdgeCount) $(Test-Path $exe) $(@((Get-Item $RunKey).Property).Count)" '0 False 0' 'is removed without a trace'
+    }
+    Remove-Item $RunKey -Recurse -ErrorAction SilentlyContinue
+}
 
 Write-Host 'App texts'
 $strings = Read-JsonFile (Join-Path $repo 'app/strings.json')

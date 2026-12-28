@@ -14,7 +14,7 @@ Milchglas-Optik für das ganze Windows 11: Hintergrund, Taskleiste, Startmenü, 
 | Bereich | Wie |
 | --- | --- |
 | Hintergrund, Akzentfarbe, Hell/Dunkel | Normales Windows-Design unter Einstellungen > Personalisierung > Designs |
-| Taskleiste | Schwebende Glasleiste, die verschwindet und wieder hochfährt, sobald die Maus darunter den unteren Rand berührt. Daneben lässt sich weiter alles anklicken |
+| Taskleiste | Schwebende Glasleiste, die verschwindet und wieder hochfährt, sobald die Maus den unteren Rand berührt. Daneben lässt sich weiter alles anklicken |
 | Startmenü, Suche, Benachrichtigungen, Schnelleinstellungen | Glasflächen |
 | Explorer, Einstellungen, Task-Manager, Rechner, Store, ... | Durchscheinender Hintergrund |
 | Klassische Fenster, Dialoge, Kontextmenüs | Acryl-Hintergrund |
@@ -76,6 +76,7 @@ In der App auf „Glassy entfernen“ klicken oder `Uninstall.cmd` doppelklicken
 
 ## Gut zu wissen
 
+- **Ein kleines Programm läuft mit:** `GlassyTaskbarEdge.exe` startet mit Windows und sorgt dafür, dass die versteckte Taskleiste über die ganze Breite des unteren Rands hochkommt. Der Installer übersetzt es auf deinem PC aus [scripts/taskbar-edge.cs](scripts/taskbar-edge.cs). Es hat kein Fenster und nutzt das Netz nicht.
 - **Spiele mit Anti-Cheat:** Windhawk lädt Code in laufende Programme. Manche Anti-Cheat-Systeme stören sich daran. Das Spiel in den Windhawk-Einstellungen ausschließen oder Windhawk vorher beenden.
 - **Nicht alles kann Glas werden:** Programme mit eigener Oberfläche (Chrome, Discord, Office, ...) behalten ihren festen Hintergrund.
 - **Schwarze oder fehlende Schrift in einem klassischen Fenster** (Systemsteuerung, Registrierungs-Editor, ...): Es war schon offen, als der Effekt eingeschaltet wurde. Schließen und neu öffnen.
