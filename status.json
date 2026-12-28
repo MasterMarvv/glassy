@@ -104,24 +104,73 @@
    "milestone": "1.1.0",
    "body": "**Geplant für:** 1.1.0\n\n„Problem melden“ öffnet das GitHub-Formular mit Version, Windows-Build und letzter Fehlermeldung. Gesendet wird erst beim Absenden.",
    "comments": []
+  },
+  {
+   "number": 8,
+   "title": "Neben der eingeblendeten Taskleiste kommen keine Klicks an",
+   "state": "open",
+   "by": "github-actions[bot]",
+   "labels": [
+    "bug"
+   ],
+   "milestone": "1.1.1",
+   "body": "**Gefunden in:** 1.1.0 (seit 1.0.0)\n**Geplant für:** 1.1.1\n\nSobald die Taskleiste hochfährt, lässt sich links und rechts von ihr nichts mehr anklicken.\n\n**Ursache:** Das Fenster der Taskleiste ist weiterhin so breit wie der Bildschirm. Sichtbar ist nur das Glas in der Mitte, die durchsichtigen Ränder fangen die Klicks ab.\n\n**Idee:** `clickThroughTaskbar` im Mod „Windows 11 Taskbar Styler“ einschalten. Zu prüfen: Die Leiste muss weiterhin zuverlässig hochkommen.",
+   "comments": [
+    {
+     "by": "github-actions[bot]",
+     "body": "Auf Windows Server 2025 (Build 26100, gleiche Oberfläche wie Windows 11) mit GitHub Actions nachgestellt und geprüft.\n\n- **Vorher:** Klicks links und rechts landen bei der Taskleiste, beim Fenster dahinter kommt keiner an.\n- **Nachher:** Beide Klicks kommen an.\n- **Nebenwirkung:** Die ausgeblendete Leiste kommt nur noch hoch, wenn die Maus den unteren Rand im Bereich der Leiste berührt, nicht mehr ganz außen in den Ecken."
+    }
+   ]
   }
  ],
  "runs": [
+  {
+   "id": 52194866325,
+   "name": "Issues",
+   "ref": "issue-sync",
+   "sha": "c3ed8d4",
+   "status": "in_progress",
+   "conclusion": null
+  },
+  {
+   "id": 52194772962,
+   "name": "Build",
+   "ref": "v1.1.1",
+   "sha": "a40a513",
+   "status": "completed",
+   "conclusion": "success"
+  },
+  {
+   "id": 52194769644,
+   "name": "Build",
+   "ref": "main",
+   "sha": "a40a513",
+   "status": "completed",
+   "conclusion": "success"
+  },
+  {
+   "id": 52194383069,
+   "name": "Windows test",
+   "ref": "windows-test",
+   "sha": "d3fc694",
+   "status": "completed",
+   "conclusion": "success"
+  },
   {
    "id": 52193932383,
    "name": "Issues",
    "ref": "issue-sync",
    "sha": "a5ff73e",
-   "status": "in_progress",
-   "conclusion": null
+   "status": "completed",
+   "conclusion": "success"
   },
   {
    "id": 52193907419,
    "name": "Windows test",
    "ref": "windows-test",
    "sha": "1ad649f",
-   "status": "in_progress",
-   "conclusion": null
+   "status": "completed",
+   "conclusion": "success"
   },
   {
    "id": 52184630484,
@@ -194,33 +243,20 @@
    "sha": "11616b3",
    "status": "completed",
    "conclusion": "success"
-  },
-  {
-   "id": 52183477904,
-   "name": "Issues",
-   "ref": "issue-sync",
-   "sha": "ed789a0",
-   "status": "completed",
-   "conclusion": "success"
-  },
-  {
-   "id": 52183399401,
-   "name": "Issues",
-   "ref": "issue-sync",
-   "sha": "f586e54",
-   "status": "completed",
-   "conclusion": "failure"
-  },
-  {
-   "id": 52183399309,
-   "name": "Build",
-   "ref": "main",
-   "sha": "7c58201",
-   "status": "completed",
-   "conclusion": "failure"
   }
  ],
  "releases": [
+  {
+   "tag": "v1.1.1",
+   "draft": true,
+   "files": [
+    {
+     "name": "glassy-1.1.1.zip",
+     "digest": "sha256:0999c4a281e7a485323a7df3f2fab5854e4f38f082e25636ef837c294998f1db"
+    }
+   ],
+   "notes": "\nFixed\n- The areas to the left and right of the taskbar can be clicked while it is visible. (#8) A hidden taskbar now comes back when the mouse touches the bottom edge below it, no longer in the far corners.\n\n"
+  },
   {
    "tag": "v1.1.0",
    "draft": true,
