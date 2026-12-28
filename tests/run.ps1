@@ -165,6 +165,14 @@ $notes = [System.IO.File]::ReadAllText((Join-Path $repo 'CHANGELOG.md'))
 Assert-Equal ($notes -match "(?m)^## $([regex]::Escape($own))\r?$") 'True' "the changelog has a section for $own"
 $mods = Read-JsonFile (Join-Path $repo 'windhawk/mods.json')
 Assert-Equal (@($mods.mods | Select-Object -ExpandProperty id -Unique).Count) (@($mods.mods).Count) 'mod ids are unique'
+foreach ($mod in $mods.mods) {
+    # Windhawk stops reading at the first gap, so everything after it would be ignored without a message.
+    $keys = @($mod.settings.PSObject.Properties.Name)
+    $gaps = @($keys | Where-Object { $_ -match '^(.*)\[(\d+)\]([^\[\]]*)$' -and [int]$Matches[2] -gt 0 -and $keys -notcontains "$($Matches[1])[$([int]$Matches[2] - 1)]$($Matches[3])" })
+    Assert-Equal ($gaps -join ',') '' "$($mod.id): lists have no gaps"
+    $noStyles = @($keys | Where-Object { $_ -match '^(controlStyles\[\d+\])\.target$' -and $keys -notcontains "$($Matches[1]).styles[0]" })
+    Assert-Equal ($noStyles -join ',') '' "$($mod.id): every target has a style"
+}
 Assert-Equal ($mods.windhawk.sha256 -match '^[0-9a-f]{64}$') 'True' 'checksum format'
 $term = Read-JsonFile (Join-Path $repo 'terminal/glassy.json')
 $names = @($term.schemes | ForEach-Object { $_.name })
