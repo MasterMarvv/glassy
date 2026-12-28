@@ -6,4 +6,6 @@
 *.jpg binary
 *.png binary
 *.ico binary
+*.cs text eol=crlf
 .github export-ignore
+setup export-ignore

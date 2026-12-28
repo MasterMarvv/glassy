@@ -2,6 +2,11 @@
 
 Problems and ideas are collected as [issues](https://github.com/MasterMarvv/glassy/issues). Every entry here belongs to the release that solves it.
 
+## 1.2.0
+
+New
+- `glassy-<version>-setup.exe` installs Glassy with a double-click, without extracting anything. The ZIP stays available, and the app keeps using it for updates. (#9)
+
 ## 1.1.1
 
 Fixed

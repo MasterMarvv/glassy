@@ -35,13 +35,15 @@ Wer schon Windhawk 1.x nutzt, aktualisiert es vorher auf 2.0. Mods und Einstellu
 
 ## Installieren
 
-1. `glassy-<Version>.zip` aus dem [neuesten Release](https://github.com/MasterMarvv/glassy/releases/latest) herunterladen und entpacken.
-2. `Install.cmd` doppelklicken.
+1. `glassy-<Version>-setup.exe` aus dem [neuesten Release](https://github.com/MasterMarvv/glassy/releases/latest) herunterladen und doppelklicken.
+2. Dunkel oder hell wählen und auf „Installieren“ klicken.
 3. Die Administrator-Abfragen bestätigen (Rainmeter-Setup und Windhawk).
 
-Den entpackten Ordner braucht man danach nicht mehr. Alles Weitere steckt in **Glassy** im Startmenü.
+Das Setup ist nicht signiert, deshalb warnt Windows eventuell vor einem unbekannten Herausgeber: „Weitere Informationen“, dann „Trotzdem ausführen“. Wer lieber sieht, was läuft, lädt stattdessen `glassy-<Version>.zip` herunter, entpackt es und doppelklickt `Install.cmd`. In beiden stecken dieselben Dateien.
 
-Optionen, im Terminal im entpackten Ordner:
+Die heruntergeladenen Dateien braucht man danach nicht mehr. Alles Weitere steckt in **Glassy** im Startmenü.
+
+Optionen, im Terminal im entpackten Ordner. Die Setup-EXE nimmt dieselben an und installiert dann ohne ihr Fenster:
 
 ```
 .\Install.cmd -Mode Light
