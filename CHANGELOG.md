@@ -2,6 +2,11 @@
 
 Problems and ideas are collected as [issues](https://github.com/MasterMarvv/glassy/issues). Every entry here belongs to the release that solves it.
 
+## 1.1.1
+
+Fixed
+- The areas to the left and right of the taskbar can be clicked while it is visible. (#8) A hidden taskbar now comes back when the mouse touches the bottom edge below it, no longer in the far corners.
+
 ## 1.1.0
 
 New

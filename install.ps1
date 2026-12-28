@@ -97,7 +97,7 @@ Write-JsonFile $paths.Settings $choice      # after the theme, so the saved mode
 if ($Skip -notcontains 'AutoHide') {
     Write-Step 'Taskbar'
     Set-TaskbarAutoHide $true
-    Write-Ok 'Hides itself. Move the mouse to the bottom edge to bring it back.'
+    Write-Ok 'Hides itself. Move the mouse to the middle of the bottom edge to bring it back.'
 }
 
 # ---- Windows Terminal -------------------------------------------------------------------------------

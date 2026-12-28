@@ -14,7 +14,7 @@ A frosted glass look for all of Windows 11 - wallpaper, taskbar, Start, notifica
 | Area | How |
 | --- | --- |
 | Wallpaper, accent colour, dark/light | A regular Windows theme in Settings > Personalization > Themes |
-| Taskbar | Floating glass bar that slides away and comes back when the mouse touches the bottom edge |
+| Taskbar | Floating glass bar that slides away and comes back when the mouse touches the bottom edge below it. The areas beside it stay clickable |
 | Start, search, notifications, quick settings | Glass panels |
 | File Explorer, Settings, Task Manager, Calculator, Store, ... | Translucent background |
 | Classic windows, dialogs, context menus | Acrylic background |

@@ -14,7 +14,7 @@ Milchglas-Optik für das ganze Windows 11: Hintergrund, Taskleiste, Startmenü, 
 | Bereich | Wie |
 | --- | --- |
 | Hintergrund, Akzentfarbe, Hell/Dunkel | Normales Windows-Design unter Einstellungen > Personalisierung > Designs |
-| Taskleiste | Schwebende Glasleiste, die verschwindet und wieder hochfährt, sobald die Maus den unteren Rand berührt |
+| Taskleiste | Schwebende Glasleiste, die verschwindet und wieder hochfährt, sobald die Maus darunter den unteren Rand berührt. Daneben lässt sich weiter alles anklicken |
 | Startmenü, Suche, Benachrichtigungen, Schnelleinstellungen | Glasflächen |
 | Explorer, Einstellungen, Task-Manager, Rechner, Store, ... | Durchscheinender Hintergrund |
 | Klassische Fenster, Dialoge, Kontextmenüs | Acryl-Hintergrund |
