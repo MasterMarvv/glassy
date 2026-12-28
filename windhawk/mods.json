@@ -31,7 +31,16 @@
     {
       "id": "windows-11-start-menu-styler",
       "area": "Start menu and search",
-      "settings": { "theme": "WindowGlass", "styleConstants[0]": "Background=$Frosted" }
+      "settings": {
+        "theme": "WindowGlass",
+        "styleConstants[0]": "Background=$Frosted",
+        "controlStyles[0].target": "Grid#FrameRoot",
+        "controlStyles[0].styles[0]": "Margin=0,0,0,-13",
+        "controlStyles[1].target": "StartDocked.StartSizingFrame",
+        "controlStyles[1].styles[0]": "Margin=0,13,0,0",
+        "controlStyles[2].target": "Border#TaskbarMargin",
+        "controlStyles[2].styles[0]": "Visibility=Collapsed"
+      }
     },
     {
       "id": "windows-11-notification-center-styler",

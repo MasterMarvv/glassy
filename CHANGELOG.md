@@ -7,6 +7,9 @@ Problems and ideas are collected as [issues](https://github.com/MasterMarvv/glas
 New
 - `glassy-<version>-setup.exe` installs Glassy with a double-click, without extracting anything. The ZIP stays available, and the app keeps using it for updates. (#9)
 
+Changed
+- The start menu and search sit right above the taskbar instead of floating over it. (#11)
+
 ## 1.1.1
 
 Fixed
