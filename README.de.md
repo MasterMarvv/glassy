@@ -39,7 +39,7 @@ Wer schon Windhawk 1.x nutzt, aktualisiert es vorher auf 2.0. Mods und Einstellu
 2. Dunkel oder hell wählen und auf „Installieren“ klicken.
 3. Die Administrator-Abfragen bestätigen (Rainmeter-Setup und Windhawk).
 
-Das Setup ist nicht signiert, deshalb warnt Windows eventuell vor einem unbekannten Herausgeber: „Weitere Informationen“, dann „Trotzdem ausführen“. Wer lieber sieht, was läuft, lädt stattdessen `glassy-<Version>.zip` herunter, entpackt es und doppelklickt `Install.cmd`. In beiden stecken dieselben Dateien.
+Das Setup ist nicht signiert, deshalb warnt Windows eventuell vor einem unbekannten Herausgeber: „Weitere Informationen“, dann „Trotzdem ausführen“. Meldet es, dass die Verbindung mit SmartScreen zurzeit nicht möglich ist, konnte Windows die Datei nicht online prüfen. Dann die Verbindung prüfen und neu starten oder selbst entscheiden, ob man sie ausführt. Wer lieber sieht, was läuft, lädt stattdessen `glassy-<Version>.zip` herunter, entpackt es und doppelklickt `Install.cmd`. In beiden stecken dieselben Dateien.
 
 `glassy-<Version>.msi` ist dasselbe als normales Windows-Paket. Es installiert für den angemeldeten Benutzer, öffnet dasselbe Fenster und steht danach unter Einstellungen > Apps, wo es sich auch entfernen lässt. Ohne Fenster installiert man so, und zwar als der betreffende Benutzer, nicht als Systemkonto:
 

@@ -16,6 +16,7 @@ Fixed
 
 Known problem
 - Windows can refuse to start the setup EXE and say it cannot access the file. Most likely a virus scanner such as ESET holds an unknown file back until it has analysed it. Wait a few minutes and start it again. (#20)
+- Windows can say that SmartScreen cannot be reached and that the publisher is unknown. The setup EXE and the MSI are not signed. (#20)
 
 ## 1.2.0
 
