@@ -19,6 +19,7 @@ param(
 . (Join-Path $PSScriptRoot 'scripts\common.ps1')
 trap { Write-InstallLog 'error' $_.Exception.Message; break }
 $paths = Get-GlassyPath
+Start-InstallLog $paths.Log "Install $((Read-JsonFile (Join-Path $PSScriptRoot 'glassy.json')).version)"
 
 if (Test-Path $paths.Settings) {
     $saved = Read-JsonFile $paths.Settings
@@ -155,10 +156,10 @@ if ($Skip -notcontains 'Widgets') {
 # ---- taskbar, Start, Explorer, Settings, windows ----------------------------------------------------
 if ($Skip -notcontains 'Windhawk') {
     Write-Step 'Glass for taskbar, Start, notifications, Explorer, Settings and windows (Windhawk)'
-    Write-Host '  Windows asks for administrator rights now. A second window shows the progress.'
+    Write-Host '  Windows asks for administrator rights now. After that this takes a few minutes.'
     $code = Invoke-WindhawkScript $PSScriptRoot @('-Action', 'Install', '-StatePath', ('"{0}"' -f $paths.Windhawk))
     if ($code -eq 0) { Write-Ok 'All Windhawk mods are active.' }
-    else { Write-Note "Not everything worked (code $code). You can run the installer again at any time." }
+    else { Write-Note "Not everything worked (code $code). You can run the installer again at any time. Details: $($paths.Log)" }
 
     try {
         Install-TaskbarEdge $PSScriptRoot $paths.Edge

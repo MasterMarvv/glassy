@@ -51,6 +51,8 @@ msiexec /i glassy-<version>.msi /quiet MODE=Dark SKIP=Widgets
 
 If Windows says it cannot access the setup file, a virus scanner is probably still analysing it, for example ESET LiveGuard, because the file is new and not signed. Wait a few minutes and start it again. If it stays blocked, the log of the scanner shows why. On a managed PC, ask your administrator.
 
+Everything runs in the background. The window shows the progress and reports problems, and `%LOCALAPPDATA%\Glassy\install.log` keeps them, also for an installation without a window.
+
 You do not need the downloaded files afterwards. Everything else is in **Glassy** in the start menu.
 
 Options, from a terminal in the extracted folder. The setup EXE takes the same ones and then installs without its window:

@@ -8,6 +8,7 @@ param()
 trap { Write-InstallLog 'error' $_.Exception.Message; break }
 $paths = Get-GlassyPath
 if (-not (Test-Path $paths.State)) { Write-Note 'Glassy is not installed for this user.'; exit 1 }
+Start-InstallLog $paths.Log 'Remove'
 $state = Read-JsonFile $paths.State
 $complete = $true
 
@@ -51,7 +52,7 @@ foreach ($m in 'Dark', 'Light') {
 }
 
 if ($complete) {
-    Remove-Item $paths.State, $paths.Windhawk, $paths.Settings, $paths.Shortcut -Force -ErrorAction SilentlyContinue
+    Remove-Item $paths.State, $paths.Windhawk, $paths.Settings, $paths.Shortcut, $paths.Log -Force -ErrorAction SilentlyContinue
     # A virus scanner may hold on to a file for a moment, so try more than once.
     for ($i = 0; $i -lt 10; $i++) {
         $left = @($paths.App, $paths.Update | Where-Object { Test-Path $_ })

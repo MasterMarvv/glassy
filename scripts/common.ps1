@@ -7,10 +7,21 @@ $ErrorActionPreference = 'Stop'
 $script:PersonalizeKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
 
 # The Glassy app runs the installer without a window and follows it through this file.
+# Everything is kept in install.log as well, because a silent installation has no other place to report a problem.
+$script:InstallLog = $null
 function Write-InstallLog([string]$Kind, [string]$Text) {
-    if (-not $env:GLASSY_LOG) { return }
-    try { [System.IO.File]::AppendAllText($env:GLASSY_LOG, "$Kind|$Text`n", (New-Object System.Text.UTF8Encoding($false))) }
-    catch { Write-Verbose "Log: $($_.Exception.Message)" }
+    $utf8 = New-Object System.Text.UTF8Encoding($false)
+    try {
+        if ($env:GLASSY_LOG) { [System.IO.File]::AppendAllText($env:GLASSY_LOG, "$Kind|$Text`n", $utf8) }
+        if ($InstallLog) { [System.IO.File]::AppendAllText($InstallLog, "$(Get-Date -Format 's')  $($Kind.PadRight(5)) $Text`r`n", $utf8) }
+    } catch { Write-Verbose "Log: $($_.Exception.Message)" }
+}
+
+function Start-InstallLog([string]$Path, [string]$Title) {
+    New-Item -ItemType Directory -Force -Path (Split-Path $Path -Parent) | Out-Null
+    if ((Test-Path $Path) -and (Get-Item $Path).Length -gt 200KB) { Remove-Item $Path -Force -ErrorAction SilentlyContinue }
+    $script:InstallLog = $Path
+    Write-InstallLog 'start' $Title
 }
 
 function Write-Step([string]$Text) { Write-Host "`n$Text" -ForegroundColor Cyan; Write-InstallLog 'step' $Text }
@@ -342,6 +353,7 @@ function Get-GlassyPath {
         Settings = Join-Path $root 'settings.json'
         App      = Join-Path $root 'app'
         Update   = Join-Path $root 'update'
+        Log      = Join-Path $root 'install.log'
         Edge     = Join-Path $root 'bin\GlassyTaskbarEdge.exe'
         Shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Glassy.lnk'
         Themes   = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Themes'
@@ -424,15 +436,41 @@ function Remove-TaskbarEdge([string]$Exe) {
     if (Test-Path $folder) { Write-Note "This folder is still in use. You can delete it later: $folder" }
 }
 
+# Reports the lines that were added to a log since the last call. Returns how far it got.
+function Copy-InstallLog([string]$Path, [int]$Done) {
+    if (-not (Test-Path $Path)) { return $Done }
+    try {
+        $stream = New-Object System.IO.FileStream($Path, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::ReadWrite)
+        $reader = New-Object System.IO.StreamReader($stream, [System.Text.Encoding]::UTF8)
+        try { $text = $reader.ReadToEnd() } finally { $reader.Dispose() }
+    } catch { return $Done }
+    $lines = @($text -split "`n")      # the last one is empty or not complete yet
+    for (; $Done -lt $lines.Count - 1; $Done++) {
+        $kind, $message = $lines[$Done] -split '\|', 2
+        switch ($kind) {
+            'step' { Write-Step $message }
+            'ok' { Write-Ok $message }
+            'note' { Write-Note $message }
+        }
+    }
+    return $Done
+}
+
 # Windhawk needs administrator rights, everything else does not. Only that part is elevated.
+# It runs without a window. An elevated process does not get our environment, so it is told where to report to.
 function Invoke-WindhawkScript([string]$ScriptRoot, [string[]]$Arguments) {
     $file = Join-Path $ScriptRoot 'scripts\windhawk.ps1'
-    $argLine = '-NoProfile -ExecutionPolicy Bypass -File "{0}" {1}' -f $file, ($Arguments -join ' ')
+    $log = Join-Path ([System.IO.Path]::GetTempPath()) ('glassy-' + [guid]::NewGuid().ToString('N') + '.log')
+    $argLine = '-NoProfile -NonInteractive -ExecutionPolicy Bypass -File "{0}" {1} -LogPath "{2}"' -f $file, ($Arguments -join ' '), $log
+    $done = 0
     try {
-        $p = Start-Process -FilePath "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -ArgumentList $argLine -Verb RunAs -Wait -PassThru
+        $p = Start-Process -FilePath "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -ArgumentList $argLine -Verb RunAs -WindowStyle Hidden -PassThru
+        $null = $p.Handle      # otherwise the exit code is lost
+        while (-not $p.WaitForExit(300)) { $done = Copy-InstallLog $log $done }
+        $done = Copy-InstallLog $log $done
         return $p.ExitCode
     } catch {
         Write-Note "Not elevated: $($_.Exception.Message)"
         return 1223
-    }
+    } finally { Remove-Item $log -Force -ErrorAction SilentlyContinue }
 }

@@ -13,6 +13,7 @@ $version = (Read-JsonFile (Join-Path (Split-Path $PSScriptRoot -Parent) 'glassy.
 $paths = Get-GlassyPath
 $folder = Join-Path $env:LOCALAPPDATA 'Programs\Glassy Setup'
 $script:failures = 0
+. (Join-Path $PSScriptRoot 'window-watch.ps1')
 function Assert-Equal($Actual, $Expected, [string]$What) {
     if ("$Actual" -ceq "$Expected") { Write-Host "  ok    $What" }
     else { $script:failures++; Write-Host "  FAIL  $What`n        expected: $Expected`n        actual:   $Actual" -ForegroundColor Red }
@@ -39,6 +40,7 @@ function Get-SetupWindow {
 }
 
 Write-Host 'Without a window'
+Start-WindowWatch
 Assert-Equal (Invoke-Msi 'quiet-install' "/i `"$Msi`" /quiet MODE=Light SKIP=$Skip") 0 'exit code'
 $saved = Read-JsonFile $paths.Settings
 Assert-Equal "$($saved.mode) $(@($saved.skip) -join ',')" "Light $($Skip -replace '^None$', '')" 'properties reach the installer'
@@ -53,11 +55,14 @@ Assert-Equal ($notes -join ' ') '' 'no part reports a problem'
 Assert-Equal (Invoke-Msi 'quiet-remove' "/x `"$Msi`" /quiet") 0 'removal: exit code'
 Assert-Equal "$(Test-Path $paths.App) $(Test-Path $paths.State) $(Test-Path $paths.Shortcut) $(Test-Path $folder) $(@(Get-Entry).Count)" 'False False False False 0' 'Glassy and the package are gone'
 
+Assert-NoConsole 'no console or Windhawk window'
+
 Write-Host 'A wrong value'
 Assert-Equal (Invoke-Msi 'wrong' "/i `"$Msi`" /quiet MODE=Pink") 1603 'fails'
 Assert-Equal "$(Test-Path $folder) $(@(Get-Entry).Count)" 'False 0' 'and leaves nothing behind'
 
 Write-Host 'With the Glassy window'
+Start-WindowWatch
 Assert-Equal (Invoke-Msi 'window-install' "/i `"$Msi`"") 0 'exit code'
 $window = $null
 for ($i = 0; $i -lt 60 -and -not $window; $i++) { Start-Sleep -Milliseconds 500; $window = Get-SetupWindow }
@@ -78,6 +83,7 @@ if ($window -and $Skip -eq 'None') {      # a real installation, because the sav
 if ($window) { Start-Sleep -Seconds 1; $window.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close(); Start-Sleep -Seconds 2 }
 Assert-Equal (Invoke-Msi 'window-remove' "/x `"$Msi`" /quiet") 0 'removal'
 Assert-Equal "$(Test-Path $folder) $(@(Get-Entry).Count)" 'False 0' 'the package is gone'
+Assert-NoConsole 'no console or Windhawk window'
 
 if ($script:failures) { Write-Host "$($script:failures) failed" -ForegroundColor Red; exit 1 }
 Write-Host 'All passed' -ForegroundColor Green

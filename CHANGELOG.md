@@ -2,6 +2,14 @@
 
 Problems and ideas are collected as [issues](https://github.com/MasterMarvv/glassy/issues). Every entry here belongs to the release that solves it.
 
+## 1.2.2
+
+Fixed
+- No PowerShell window opens during installation, update and removal any more. The part with administrator rights runs in the background too, and Windhawk does not show its task window meanwhile. Windows still asks for permission. The Glassy window shows the progress and any problems, and `%LOCALAPPDATA%\Glassy\install.log` keeps them. (#31)
+
+Known problem
+- Windows can say that SmartScreen cannot be reached and that the publisher is unknown. The setup EXE and the MSI are not signed. (#20)
+
 ## 1.2.1
 
 New
@@ -16,7 +24,6 @@ Fixed
 
 Known problem
 - Windows can refuse to start the setup EXE and say it cannot access the file. Most likely a virus scanner such as ESET holds an unknown file back until it has analysed it. Wait a few minutes and start it again. (#20)
-- Windows can say that SmartScreen cannot be reached and that the publisher is unknown. The setup EXE and the MSI are not signed. (#20)
 
 ## 1.2.0
 

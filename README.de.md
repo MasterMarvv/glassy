@@ -51,6 +51,8 @@ msiexec /i glassy-<Version>.msi /quiet MODE=Dark SKIP=Widgets
 
 Meldet Windows, dass auf die Setup-Datei nicht zugegriffen werden kann, prüft sie vermutlich noch der Virenscanner, etwa ESET LiveGuard, weil sie neu und nicht signiert ist. Einige Minuten warten und noch einmal starten. Bleibt sie gesperrt, steht der Grund im Protokoll des Virenscanners. Bei einem verwalteten PC hilft der Administrator.
 
+Alles läuft im Hintergrund. Das Fenster zeigt den Fortschritt und meldet Probleme. In `%LOCALAPPDATA%\Glassy\install.log` stehen sie auch nach einer Installation ohne Fenster.
+
 Die heruntergeladenen Dateien braucht man danach nicht mehr. Alles Weitere steckt in **Glassy** im Startmenü.
 
 Optionen, im Terminal im entpackten Ordner. Die Setup-EXE nimmt dieselben an und installiert dann ohne ihr Fenster:

@@ -166,6 +166,37 @@ if ($env:OS -eq 'Windows_NT') {
     Remove-Item $RunKey -Recurse -ErrorAction SilentlyContinue
 }
 
+if ($env:OS -eq 'Windows_NT') {
+    Write-Host 'Administrator part'
+    . (Join-Path $PSScriptRoot 'window-watch.ps1')
+    $work = Join-Path ([System.IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory -Path (Join-Path $work 'scripts') | Out-Null
+    Copy-Item (Join-Path $repo 'scripts\common.ps1') (Join-Path $work 'scripts')
+    # Stands in for the real one and starts a console program, as that does.
+    Set-Content (Join-Path $work 'scripts\windhawk.ps1') @'
+param([string]$Action, [string]$LogPath)
+. (Join-Path $PSScriptRoot 'common.ps1')
+$env:GLASSY_LOG = $LogPath
+Write-Step "Windhawk: $Action"
+Write-Note 'a | problem'
+& "$env:SystemRoot\System32\ping.exe" -n 3 127.0.0.1 | Out-Null
+exit 7
+'@
+    if (([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+        Start-WindowWatch
+        Start-Process "$env:SystemRoot\System32\ping.exe" -ArgumentList '-n', '3', '127.0.0.1' -Wait
+        Assert-Equal @(Select-Console ([GlassyTest.WindowWatch]::Stop())).Count 1 'the test notices a console window'
+        Start-InstallLog (Join-Path $work 'install.log') 'Test'
+        Start-WindowWatch
+        Assert-Equal (Invoke-WindhawkScript $work @('-Action', 'Install')) 7 'exit code is passed on'
+        Assert-NoConsole 'no console or Windhawk window'
+        $InstallLog = $null
+        $log = Get-Content (Join-Path $work 'install.log')
+        Assert-Equal (@($log | ForEach-Object { $_.Substring(21) }) -join ';') 'start Test;step  Windhawk: Install;note  a | problem' 'and its messages are in the log'
+    } else { Write-Host '  skipped, needs administrator rights' }
+    Remove-Item $work -Recurse -Force
+}
+
 Write-Host 'App texts'
 $strings = Read-JsonFile (Join-Path $repo 'app/strings.json')
 $app = [System.IO.File]::ReadAllText((Join-Path $repo 'app/Glassy.ps1'))
@@ -176,7 +207,7 @@ foreach ($language in 'en', 'de') {
     Assert-Equal (@($have | Where-Object { $used -notcontains $_ }) -join ',') '' "$language has no unused texts"
     Assert-Equal (@($strings.$language.steps.PSObject.Properties.Name) -join ',') (@($strings.en.steps.PSObject.Properties.Name) -join ',') "$language names the same steps"
 }
-$steps = @(Get-ChildItem $repo -Recurse -Include install.ps1, uninstall.ps1 | Select-String "Write-Step ['""]([^'""]+)" | ForEach-Object { $_.Matches[0].Groups[1].Value })
+$steps = @(Get-ChildItem $repo -Recurse -Include install.ps1, uninstall.ps1, windhawk.ps1 | Select-String "Write-Step ['""]([^'""]+)" | ForEach-Object { $_.Matches[0].Groups[1].Value })
 $prefixes = @($strings.en.steps.PSObject.Properties.Name)
 Assert-Equal (@($steps | Where-Object { $s = $_; -not @($prefixes | Where-Object { $s.StartsWith($_) }) }) -join ',') '' 'every installer step has a text'
 Assert-Equal (@($steps | Where-Object { $s = $_; @($prefixes | Where-Object { $s.StartsWith($_) }).Count -gt 1 }) -join ',') '' 'and only one that fits'
