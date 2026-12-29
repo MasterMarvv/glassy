@@ -41,6 +41,16 @@ Wer schon Windhawk 1.x nutzt, aktualisiert es vorher auf 2.0. Mods und Einstellu
 
 Das Setup ist nicht signiert, deshalb warnt Windows eventuell vor einem unbekannten Herausgeber: „Weitere Informationen“, dann „Trotzdem ausführen“. Wer lieber sieht, was läuft, lädt stattdessen `glassy-<Version>.zip` herunter, entpackt es und doppelklickt `Install.cmd`. In beiden stecken dieselben Dateien.
 
+`glassy-<Version>.msi` ist dasselbe als normales Windows-Paket. Es installiert für den angemeldeten Benutzer, öffnet dasselbe Fenster und steht danach unter Einstellungen > Apps, wo es sich auch entfernen lässt. Ohne Fenster installiert man so, und zwar als der betreffende Benutzer, nicht als Systemkonto:
+
+```
+msiexec /i glassy-<Version>.msi /quiet MODE=Dark SKIP=Widgets
+```
+
+`MODE` und `SKIP` sind optional. Glas-Effekte und Rainmeter brauchen weiterhin Administratorrechte, Windows fragt also danach. Auch die MSI ist nicht signiert.
+
+Meldet Windows, dass auf die Setup-Datei nicht zugegriffen werden kann, prüft sie vermutlich noch der Virenscanner, etwa ESET LiveGuard, weil sie neu und nicht signiert ist. Einige Minuten warten und noch einmal starten. Bleibt sie gesperrt, steht der Grund im Protokoll des Virenscanners. Bei einem verwalteten PC hilft der Administrator.
+
 Die heruntergeladenen Dateien braucht man danach nicht mehr. Alles Weitere steckt in **Glassy** im Startmenü.
 
 Optionen, im Terminal im entpackten Ordner. Die Setup-EXE nimmt dieselben an und installiert dann ohne ihr Fenster:
@@ -65,7 +75,7 @@ Die App läuft nur, solange ihr Fenster offen ist. Nur dann fragt Glassy bei Git
 
 ## Deinstallieren
 
-In der App auf „Glassy entfernen“ klicken oder `Uninstall.cmd` doppelklicken. Design, Hintergrund, Taskleisten-Verhalten und Windhawk-Einstellungen sind danach wieder so wie vor der ersten Installation. Rainmeter und Windhawk bleiben installiert und lassen sich unter Einstellungen > Apps entfernen.
+In der App auf „Glassy entfernen“ klicken oder `Uninstall.cmd` doppelklicken. Wer die MSI benutzt hat, entfernt Glassy stattdessen unter Einstellungen > Apps. Design, Hintergrund, Taskleisten-Verhalten und Windhawk-Einstellungen sind danach wieder so wie vor der ersten Installation. Rainmeter und Windhawk bleiben installiert und lassen sich unter Einstellungen > Apps entfernen.
 
 ## Anpassen
 

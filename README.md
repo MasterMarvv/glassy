@@ -41,6 +41,16 @@ If you already use Windhawk 1.x, update it to 2.0 first. Your mods and settings 
 
 The setup is not signed, so Windows may warn about an unknown publisher: "More info", then "Run anyway". If you prefer to see what runs, download `glassy-<version>.zip` instead, extract it and double-click `Install.cmd`. Both contain the same files.
 
+`glassy-<version>.msi` is the same as a regular Windows package. It installs for the current user, opens the same window, and appears under Settings > Apps, where you can also remove it. For an installation without a window, run this as the user it is for, not as the system account:
+
+```
+msiexec /i glassy-<version>.msi /quiet MODE=Dark SKIP=Widgets
+```
+
+`MODE` and `SKIP` are optional. Glass effects and Rainmeter still need administrator rights, so Windows asks for them. The MSI is not signed either.
+
+If Windows says it cannot access the setup file, a virus scanner is probably still analysing it, for example ESET LiveGuard, because the file is new and not signed. Wait a few minutes and start it again. If it stays blocked, the log of the scanner shows why. On a managed PC, ask your administrator.
+
 You do not need the downloaded files afterwards. Everything else is in **Glassy** in the start menu.
 
 Options, from a terminal in the extracted folder. The setup EXE takes the same ones and then installs without its window:
@@ -65,7 +75,7 @@ The app runs only while its window is open. Only then does Glassy contact GitHub
 
 ## Uninstall
 
-Click "Remove Glassy" in the app or double-click `Uninstall.cmd`. This restores the theme, wallpaper, taskbar behaviour and Windhawk mod settings you had before the first installation. Rainmeter and Windhawk stay installed; remove them under Settings > Apps if you do not need them.
+Click "Remove Glassy" in the app or double-click `Uninstall.cmd`. If you used the MSI, remove Glassy under Settings > Apps instead. This restores the theme, wallpaper, taskbar behaviour and Windhawk mod settings you had before the first installation. Rainmeter and Windhawk stay installed; remove them under Settings > Apps if you do not need them.
 
 ## Make it yours
 
@@ -88,7 +98,7 @@ Click "Remove Glassy" in the app or double-click `Uninstall.cmd`. This restores 
 
 Every problem is an [issue](https://github.com/MasterMarvv/glassy/issues). Its milestone names the release that solves it, and the [changelog](CHANGELOG.md) lists what each release changes.
 
-To publish a release, set the version in `glassy.json`, describe it in `CHANGELOG.md` and push the tag `v<version>`. The workflow runs the tests and creates a draft with the ZIP and the setup EXE; the app finds it once you publish the draft.
+To publish a release, set the version in `glassy.json`, describe it in `CHANGELOG.md` and push the tag `v<version>`. The workflow runs the tests and creates a draft with the ZIP, the setup EXE and the MSI; the app finds it once you publish the draft.
 
 ## Tests
 
@@ -96,7 +106,7 @@ To publish a release, set the version in `glassy.json`, describe it in `CHANGELO
 powershell -ExecutionPolicy Bypass -File tests\run.ps1
 ```
 
-`setup\build.ps1` builds the ZIP and the setup EXE from the last commit, with the compiler that is part of Windows. `tests\setup.ps1` runs the finished EXE; it changes the installation of the current user.
+`setup\build.ps1` builds the ZIP, the setup EXE and the MSI from the last commit. The MSI needs the .NET SDK and downloads the [WiX Toolset](https://wixtoolset.org). `tests\setup.ps1` and `tests\msi.ps1` run the finished files; they change the installation of the current user.
 
 ## Credits
 
