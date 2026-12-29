@@ -45,8 +45,9 @@
       "Windows Terminal": "Windows Terminal",
       "Desktop widgets": "Desktop widgets",
       "Widgets": "Desktop widgets",
-      "Glass for": "Glass effects. Windows asks for administrator rights, a second window shows the progress.",
-      "Windhawk": "Glass effects. Windows asks for administrator rights, a second window shows the progress.",
+      "Glass for": "Glass effects. Windows asks for administrator rights.",
+      "Windhawk mods": "Glass effects. Windows asks for administrator rights.",
+      "Windhawk:": "Glass effects. This takes a few minutes.",
       "Glassy app": "Glassy app"
     }
   },
@@ -96,8 +97,9 @@
       "Windows Terminal": "Windows Terminal",
       "Desktop widgets": "Desktop-Widgets",
       "Widgets": "Desktop-Widgets",
-      "Glass for": "Glas-Effekte. Windows fragt nach Administratorrechten, ein zweites Fenster zeigt den Fortschritt.",
-      "Windhawk": "Glas-Effekte. Windows fragt nach Administratorrechten, ein zweites Fenster zeigt den Fortschritt.",
+      "Glass for": "Glas-Effekte. Windows fragt nach Administratorrechten.",
+      "Windhawk mods": "Glas-Effekte. Windows fragt nach Administratorrechten.",
+      "Windhawk:": "Glas-Effekte. Das dauert ein paar Minuten.",
       "Glassy app": "Glassy-App"
     }
   }

@@ -3,10 +3,11 @@
 param(
     [Parameter(Mandatory = $true)][ValidateSet('Install', 'Remove')][string]$Action,
     [Parameter(Mandatory = $true)][string]$StatePath,
-    [switch]$NoPause
+    [string]$LogPath
 )
 
 . (Join-Path $PSScriptRoot 'common.ps1')
+if ($LogPath) { $env:GLASSY_LOG = $LogPath }      # runs without a window, install.ps1 passes the messages on
 $config = Read-JsonFile (Join-Path (Split-Path $PSScriptRoot -Parent) 'windhawk\mods.json')
 $appDir = Join-Path $env:ProgramFiles 'Windhawk'
 $cli = Join-Path $appDir 'windhawk-cli.exe'
@@ -53,14 +54,29 @@ function Install-Windhawk {
     return $true
 }
 
-function Install-Mods {
-    $freshApp = Install-Windhawk
+# Windhawk shows "Mod tasks in progress" when the mods take longer than this many milliseconds to load.
+# Returns the value from before, or nothing if this version of Windhawk does not know the setting.
+function Set-TaskWindowDelay([int]$Delay) {
+    try { return (Invoke-Cli @('app', 'settings', 'set', 'modTasksDialogDelay', "$Delay")).previousValue }
+    catch { Write-Verbose "Windhawk task window: $($_.Exception.Message)" }
+}
+
+# Runs $Work without that window. Windhawk reads the value when the tasks begin, a moment after the last change.
+function Invoke-WithoutTaskWindow([scriptblock]$Work) {
+    $before = Set-TaskWindowDelay 600000
+    try { return (& $Work) }
+    finally {
+        if ($null -ne $before) { Start-Sleep -Seconds 5; [void](Set-TaskWindowDelay $before) }
+    }
+}
+
+function Install-Mods([bool]$FreshApp) {
     $installed = @{}
     foreach ($m in @((Invoke-Cli @('mod', 'list')).mods)) { if ($m) { $installed[$m.id] = $m } }
 
     # Remember what was there before - once. Running the installer again must not overwrite it.
     if (Test-Path $StatePath) { $state = Read-JsonFile $StatePath }
-    else { $state = [pscustomobject]@{ appInstalledByGlassy = $freshApp; mods = [pscustomobject]@{} } }
+    else { $state = [pscustomobject]@{ appInstalledByGlassy = $FreshApp; mods = [pscustomobject]@{} } }
 
     $failed = 0
     foreach ($mod in $config.mods) {
@@ -127,10 +143,11 @@ function Remove-Mods {
 $code = 0
 try {
     Write-Step "Windhawk: $Action"
-    if ($Action -eq 'Install') { $code = Install-Mods } else { $code = Remove-Mods }
+    if ($Action -eq 'Install') { $fresh = Install-Windhawk; $code = Invoke-WithoutTaskWindow { Install-Mods $fresh } }
+    elseif (Test-Path $cli) { $code = Invoke-WithoutTaskWindow { Remove-Mods } }
+    else { $code = Remove-Mods }
 } catch {
     Write-Note $_.Exception.Message
     $code = 99
 }
-if ($code -ne 0 -and -not $NoPause) { Read-Host "`nPress Enter to continue" | Out-Null }
 exit $code

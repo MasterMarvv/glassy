@@ -10,6 +10,7 @@ $Exe = (Resolve-Path $Exe).Path
 $version = (Read-JsonFile (Join-Path (Split-Path $PSScriptRoot -Parent) 'glassy.json')).version
 $paths = Get-GlassyPath
 $script:failures = 0
+. (Join-Path $PSScriptRoot 'window-watch.ps1')
 function Assert-Equal($Actual, $Expected, [string]$What) {
     if ("$Actual" -ceq "$Expected") { Write-Host "  ok    $What" }
     else { $script:failures++; Write-Host "  FAIL  $What`n        expected: $Expected`n        actual:   $Actual" -ForegroundColor Red }
@@ -38,10 +39,13 @@ function Wait-For([int]$Seconds, [scriptblock]$Test) {
 }
 
 Write-Host 'Without a window'
+Start-WindowWatch
 $p = Start-Process $Exe -ArgumentList '-Mode', 'Light', '-Skip', $Skip -PassThru
 $null = $p.Handle      # otherwise the exit code is lost
 if (-not $p.WaitForExit(900000)) { throw 'The setup did not finish.' }
+Assert-NoConsole 'no console or Windhawk window'
 Assert-Equal $p.ExitCode 0 'exit code'
+Assert-Equal ((Get-Content $paths.Log -Raw) -match "start Install $([regex]::Escape($version))") 'True' 'the log is written'
 Assert-Equal (Read-JsonFile (Join-Path $paths.App 'glassy.json')).version $version 'the app is installed'
 Assert-Equal (Test-Path $paths.Shortcut) 'True' 'start menu entry'
 $saved = Read-JsonFile $paths.Settings
@@ -55,6 +59,7 @@ Assert-Equal $p.ExitCode 2 'anything else is refused'
 Write-Host 'With its window'
 $ids = [Windows.Automation.AutomationElement]
 Remove-Item $paths.App -Recurse -Force
+Start-WindowWatch
 $p = Start-Process $Exe -PassThru
 $null = $p.Handle
 $window = Wait-For 60 { Find-Element $ids::RootElement $ids::NameProperty 'Glassy Setup' 'Children' }
@@ -83,6 +88,7 @@ Assert-Equal (Read-JsonFile (Join-Path $paths.App 'glassy.json')).version $versi
 Assert-Equal (Read-JsonFile $paths.Settings).mode 'Dark' 'the choice in the window counts'
 $window.GetCurrentPattern([Windows.Automation.WindowPattern]::Pattern).Close()
 Assert-Equal ($p.WaitForExit(30000)) 'True' 'the setup ends with its window'
+Assert-NoConsole 'no console or Windhawk window'
 Assert-Equal $p.ExitCode 0 'exit code'
 Assert-Equal (Get-Leftover) 0 'temporary files are gone'
 

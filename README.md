@@ -39,7 +39,7 @@ If you already use Windhawk 1.x, update it to 2.0 first. Your mods and settings 
 2. Choose dark or light and click "Install".
 3. Confirm the administrator prompts (Rainmeter setup and Windhawk).
 
-The setup is not signed, so Windows may warn about an unknown publisher: "More info", then "Run anyway". If you prefer to see what runs, download `glassy-<version>.zip` instead, extract it and double-click `Install.cmd`. Both contain the same files.
+The setup is not signed, so Windows may warn about an unknown publisher: "More info", then "Run anyway". If it says that SmartScreen cannot be reached right now, Windows could not look the file up online. Check your connection and start it again, or decide yourself whether to run it. If you prefer to see what runs, download `glassy-<version>.zip` instead, extract it and double-click `Install.cmd`. Both contain the same files.
 
 `glassy-<version>.msi` is the same as a regular Windows package. It installs for the current user, opens the same window, and appears under Settings > Apps, where you can also remove it. For an installation without a window, run this as the user it is for, not as the system account:
 
@@ -50,6 +50,8 @@ msiexec /i glassy-<version>.msi /quiet MODE=Dark SKIP=Widgets
 `MODE` and `SKIP` are optional. Glass effects and Rainmeter still need administrator rights, so Windows asks for them. The MSI is not signed either.
 
 If Windows says it cannot access the setup file, a virus scanner is probably still analysing it, for example ESET LiveGuard, because the file is new and not signed. Wait a few minutes and start it again. If it stays blocked, the log of the scanner shows why. On a managed PC, ask your administrator.
+
+Everything runs in the background. The window shows the progress and reports problems, and `%LOCALAPPDATA%\Glassy\install.log` keeps them, also for an installation without a window.
 
 You do not need the downloaded files afterwards. Everything else is in **Glassy** in the start menu.
 

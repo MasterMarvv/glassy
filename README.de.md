@@ -39,7 +39,7 @@ Wer schon Windhawk 1.x nutzt, aktualisiert es vorher auf 2.0. Mods und Einstellu
 2. Dunkel oder hell wählen und auf „Installieren“ klicken.
 3. Die Administrator-Abfragen bestätigen (Rainmeter-Setup und Windhawk).
 
-Das Setup ist nicht signiert, deshalb warnt Windows eventuell vor einem unbekannten Herausgeber: „Weitere Informationen“, dann „Trotzdem ausführen“. Wer lieber sieht, was läuft, lädt stattdessen `glassy-<Version>.zip` herunter, entpackt es und doppelklickt `Install.cmd`. In beiden stecken dieselben Dateien.
+Das Setup ist nicht signiert, deshalb warnt Windows eventuell vor einem unbekannten Herausgeber: „Weitere Informationen“, dann „Trotzdem ausführen“. Meldet es, dass die Verbindung mit SmartScreen zurzeit nicht möglich ist, konnte Windows die Datei nicht online prüfen. Dann die Verbindung prüfen und neu starten oder selbst entscheiden, ob man sie ausführt. Wer lieber sieht, was läuft, lädt stattdessen `glassy-<Version>.zip` herunter, entpackt es und doppelklickt `Install.cmd`. In beiden stecken dieselben Dateien.
 
 `glassy-<Version>.msi` ist dasselbe als normales Windows-Paket. Es installiert für den angemeldeten Benutzer, öffnet dasselbe Fenster und steht danach unter Einstellungen > Apps, wo es sich auch entfernen lässt. Ohne Fenster installiert man so, und zwar als der betreffende Benutzer, nicht als Systemkonto:
 
@@ -50,6 +50,8 @@ msiexec /i glassy-<Version>.msi /quiet MODE=Dark SKIP=Widgets
 `MODE` und `SKIP` sind optional. Glas-Effekte und Rainmeter brauchen weiterhin Administratorrechte, Windows fragt also danach. Auch die MSI ist nicht signiert.
 
 Meldet Windows, dass auf die Setup-Datei nicht zugegriffen werden kann, prüft sie vermutlich noch der Virenscanner, etwa ESET LiveGuard, weil sie neu und nicht signiert ist. Einige Minuten warten und noch einmal starten. Bleibt sie gesperrt, steht der Grund im Protokoll des Virenscanners. Bei einem verwalteten PC hilft der Administrator.
+
+Alles läuft im Hintergrund. Das Fenster zeigt den Fortschritt und meldet Probleme. In `%LOCALAPPDATA%\Glassy\install.log` stehen sie auch nach einer Installation ohne Fenster.
 
 Die heruntergeladenen Dateien braucht man danach nicht mehr. Alles Weitere steckt in **Glassy** im Startmenü.
 
