@@ -14,7 +14,10 @@ Changed
 Fixed
 - User name and password fields on web pages are no longer black in Royal TS, Chrome and Edge. (#13)
 - The hidden taskbar comes back along the whole bottom edge again, not only in the middle. The areas beside it stay clickable while it is visible. A small background program takes care of that. (#15)
-- Text in installers such as the one of iTunes is no longer almost white on white. (#17)
+- Text in installers such as those of iTunes and Linkus is no longer almost white on white. (#17, #21)
+
+Known problem
+- File properties, Security tab: in dark mode the list of permissions is white with dark bars behind the text. (#23)
 
 ## 1.1.1
 
