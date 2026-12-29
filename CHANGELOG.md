@@ -7,6 +7,9 @@ Problems and ideas are collected as [issues](https://github.com/MasterMarvv/glas
 New
 - `glassy-<version>.msi` installs Glassy as a regular Windows package for the current user. It is listed under installed apps and can be removed there. With `/quiet` it needs no window. (#22)
 
+Changed
+- The start menu and its search sit at the bottom of the screen, beside the taskbar. If the taskbar is so wide that it reaches the start menu, or the start menu opens in the middle, they stay above it. While you type, the search can cover the left end of the taskbar. (#26)
+
 Fixed
 - Removing or updating Glassy no longer stops now and then because the taskbar helper has not quite ended. (#25)
 
