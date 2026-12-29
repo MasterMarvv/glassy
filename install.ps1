@@ -113,9 +113,11 @@ if ($Skip -notcontains 'Widgets') {
     Write-Step 'Desktop widgets (Rainmeter)'
     $exe = Get-RainmeterExe
     $fresh = $false
-    if (-not $exe -and (Get-Command winget -ErrorAction SilentlyContinue)) {
+    # Started by the MSI, the search path of the user is missing.
+    $winget = @('winget', "$env:LOCALAPPDATA\Microsoft\WindowsApps\winget.exe" | Where-Object { Get-Command $_ -ErrorAction SilentlyContinue })
+    if (-not $exe -and $winget) {
         Write-Host '  Installing Rainmeter with winget ...'
-        & winget install --id Rainmeter.Rainmeter --exact --silent --accept-package-agreements --accept-source-agreements | Out-Host
+        & $winget[0] install --id Rainmeter.Rainmeter --exact --silent --accept-package-agreements --accept-source-agreements | Out-Host
         $exe = Get-RainmeterExe
         $fresh = [bool]$exe
     }

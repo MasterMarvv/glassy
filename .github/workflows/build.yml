@@ -12,6 +12,7 @@ permissions:
 jobs:
   test:
     runs-on: windows-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Tests on Windows PowerShell 5.1
@@ -20,12 +21,15 @@ jobs:
       - name: Tests on PowerShell 7
         shell: cmd
         run: pwsh -NoProfile -File tests\run.ps1
-      - name: Build the ZIP and the setup EXE
+      - name: Build the ZIP, the setup EXE and the MSI
         shell: cmd
         run: powershell -NoProfile -ExecutionPolicy Bypass -File setup\build.ps1
       - name: Test the setup EXE
         shell: cmd
         run: for %%f in (dist\*-setup.exe) do powershell -NoProfile -ExecutionPolicy Bypass -File tests\setup.ps1 -Exe "%%f" -Screenshots screenshots
+      - name: Test the MSI
+        shell: cmd
+        run: for %%f in (dist\*.msi) do powershell -NoProfile -ExecutionPolicy Bypass -File tests\msi.ps1 -Msi "%%f"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: glassy
@@ -35,7 +39,9 @@ jobs:
         if: always()
         with:
           name: screenshots
-          path: screenshots
+          path: |
+            screenshots
+            msi-logs
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -60,4 +66,4 @@ jobs:
           awk -v version="## ${TAG#v}" '$0 == version { on = 1; next } /^## / { on = 0 } on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
           grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"
       - name: Create a draft, to be checked and published by hand
-        run: gh release create "$TAG" "dist/glassy-${TAG#v}.zip" "dist/glassy-${TAG#v}-setup.exe" --draft --verify-tag --title "Glassy ${TAG#v}" --notes-file "$RUNNER_TEMP/notes.md"
+        run: gh release create "$TAG" "dist/glassy-${TAG#v}.zip" "dist/glassy-${TAG#v}-setup.exe" "dist/glassy-${TAG#v}.msi" --draft --verify-tag --title "Glassy ${TAG#v}" --notes-file "$RUNNER_TEMP/notes.md"

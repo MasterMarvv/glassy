@@ -142,9 +142,21 @@ if ($env:OS -eq 'Windows_NT') {
     function Get-EdgeCount { return @(Get-Process GlassyTaskbarEdge -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe }).Count }
     if (Get-Process GlassyTaskbarEdge -ErrorAction SilentlyContinue) { Write-Host '  skipped, Glassy is running on this PC' }
     else {
+        # The next step has to wait until the program is up, otherwise the later start wins and never ends.
+        function Wait-Edge {
+            for ($i = 0; $i -lt 100; $i++) {
+                $up = $null
+                if ([System.Threading.EventWaitHandle]::TryOpenExisting('Local\GlassyTaskbarEdgeStop', [ref]$up)) { $up.Dispose(); return }
+                Start-Sleep -Milliseconds 100
+            }
+            throw 'The taskbar helper did not start.'
+        }
         Install-TaskbarEdge $repo $exe
+        Wait-Edge
         Install-TaskbarEdge $repo $exe
-        Start-Process $exe -Wait
+        Wait-Edge
+        $second = Start-Process $exe -PassThru
+        Assert-Equal ($second.WaitForExit(10000)) 'True' 'a second start ends by itself'
         Start-Sleep -Seconds 1
         Assert-Equal (Get-EdgeCount) 1 'compiles, replaces itself and runs once'
         Assert-Equal (Get-ItemProperty $RunKey).GlassyTaskbarEdge "`"$exe`"" 'starts with Windows'

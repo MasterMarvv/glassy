@@ -1,0 +1,52 @@
+<!-- glassy-<version>.msi, built by setup/build.ps1. It installs for the current user only and never asks for
+     administrator rights itself. It puts the files of the ZIP on the disk and then lets Glassy do the work:
+       double-click          opens the Glassy window in setup mode
+       /quiet                runs install.ps1 without a window
+       MODE=Light SKIP=...   the same, with the parameters of install.ps1
+     Removing it under Settings > Apps runs uninstall.ps1. -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Glassy" Manufacturer="MasterMarvv" Version="$(Version)" Scope="perUser"
+           UpgradeCode="B2816162-361F-4717-B8C8-F9ACBF217440">
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Glassy is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="glassy.ico" SourceFile="!(bindpath.files)app\glassy.ico" />
+    <Property Id="ARPPRODUCTICON" Value="glassy.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/MasterMarvv/glassy" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="ARPNOREPAIR" Value="1" />
+    <Property Id="MODE" Secure="yes" />
+    <Property Id="SKIP" Secure="yes" />
+
+    <!-- Not the folder of the app, which replaces its own files when it updates itself. -->
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsFolder" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="Glassy Setup" />
+      </Directory>
+    </StandardDirectory>
+    <Feature Id="Glassy">
+      <Files Directory="INSTALLFOLDER" Include="!(bindpath.files)**" />
+    </Feature>
+
+    <SetProperty Id="ModeArgument" Value=" -Mode [MODE]" After="CostFinalize" Condition="MODE" />
+    <SetProperty Id="SkipArgument" Value=" -Skip [SKIP]" After="CostFinalize" Condition="SKIP" />
+
+    <SetProperty Id="InstallQuietly" Before="InstallQuietly" Sequence="execute"
+                 Value="&quot;[System64Folder]WindowsPowerShell\v1.0\powershell.exe&quot; -NoProfile -ExecutionPolicy Bypass -File &quot;[INSTALLFOLDER]install.ps1&quot;[ModeArgument][SkipArgument]" />
+    <CustomAction Id="InstallQuietly" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)" DllEntry="WixQuietExec" Execute="deferred" Impersonate="yes" Return="check" />
+
+    <!-- The app's own copy, because it may be newer than this package. Nothing to do if Glassy is gone already. -->
+    <SetProperty Id="RemoveQuietly" Before="RemoveQuietly" Sequence="execute"
+                 Value="&quot;[System64Folder]WindowsPowerShell\v1.0\powershell.exe&quot; -NoProfile -ExecutionPolicy Bypass -File &quot;[LocalAppDataFolder]Glassy\app\uninstall.ps1&quot;" />
+    <CustomAction Id="RemoveQuietly" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)" DllEntry="WixQuietExec" Execute="deferred" Impersonate="yes" Return="ignore" />
+
+    <CustomAction Id="OpenSetup" Directory="TempFolder" Impersonate="yes" Return="asyncNoWait"
+                  ExeCommand="&quot;[System64Folder]conhost.exe&quot; --headless &quot;[System64Folder]WindowsPowerShell\v1.0\powershell.exe&quot; -NoProfile -Sta -ExecutionPolicy Bypass -File &quot;[INSTALLFOLDER]app\Glassy.ps1&quot; -Setup" />
+    <StandardDirectory Id="TempFolder" />
+
+    <InstallExecuteSequence>
+      <Custom Action="RemoveQuietly" Before="RemoveFiles" Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+      <Custom Action="InstallQuietly" Before="InstallFinalize" Condition="NOT Installed AND (UILevel=2 OR MODE OR SKIP)" />
+      <Custom Action="OpenSetup" After="InstallFinalize" Condition="NOT Installed AND NOT (UILevel=2 OR MODE OR SKIP)" />
+    </InstallExecuteSequence>
+  </Package>
+</Wix>

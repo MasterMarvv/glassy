@@ -390,8 +390,11 @@ $script:RunKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 
 function Stop-TaskbarEdge([string]$Exe) {
     if (-not (Test-Path $Exe)) { return }
+    $running = @(Get-Process GlassyTaskbarEdge -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $Exe })
     $p = Start-Process -FilePath $Exe -ArgumentList '-stop' -PassThru
     if (-not $p.WaitForExit(10000)) { $p.Kill() }
+    # It says goodbye a moment before Windows lets go of the file.
+    foreach ($r in $running) { [void]$r.WaitForExit(5000) }
 }
 
 # Compiled here instead of downloaded, so that the source is all there is to trust.
@@ -413,7 +416,12 @@ function Remove-TaskbarEdge([string]$Exe) {
     Remove-ItemProperty -Path $RunKey -Name 'GlassyTaskbarEdge' -ErrorAction SilentlyContinue
     Stop-TaskbarEdge $Exe
     $folder = Split-Path $Exe -Parent
-    if (Test-Path $folder) { Remove-Item $folder -Recurse -Force }
+    # A virus scanner may hold on to the file as well, so try more than once.
+    for ($i = 0; $i -lt 10 -and (Test-Path $folder); $i++) {
+        if ($i) { Start-Sleep -Milliseconds 300 }
+        Remove-Item $folder -Recurse -Force -ErrorAction SilentlyContinue
+    }
+    if (Test-Path $folder) { Write-Note "This folder is still in use. You can delete it later: $folder" }
 }
 
 # Windhawk needs administrator rights, everything else does not. Only that part is elevated.
