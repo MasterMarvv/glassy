@@ -86,7 +86,8 @@ Click "Remove Glassy" in the app or double-click `Uninstall.cmd`. If you used th
 
 ## Good to know
 
-- **One small program keeps running:** `GlassyTaskbarEdge.exe` starts with Windows and makes the hidden taskbar come back along the whole bottom edge. The installer compiles it on your PC from [scripts/taskbar-edge.cs](scripts/taskbar-edge.cs). It has no window and does not use the network.
+- **In full screen (F11, videos, games)** the hidden taskbar does not react to the mouse. Windows does that on purpose. The Windows key still brings it up.
+- **One small program keeps running:** `GlassyTaskbarEdge.exe` starts with Windows and makes the hidden taskbar come back along the whole bottom edge. It also puts the start menu and its search at the bottom of the screen, beside the taskbar, if the taskbar is set to the left in Windows and leaves enough room. The installer compiles it on your PC from [scripts/taskbar-edge.cs](scripts/taskbar-edge.cs). It has no window and does not use the network.
 - **Games with anti-cheat:** Windhawk works by loading code into running programs. Some anti-cheat systems object to that. Exclude the game in Windhawk's settings or close Windhawk before playing.
 - **Not everything can be glass:** programs that draw their own interface (Chrome, Discord, Office, ...) keep their solid background.
 - **Black or missing text in a classic window** (Control Panel, Registry Editor, ...): it was already open when the effect was switched on. Close it and open it again.
