@@ -12,6 +12,7 @@ Changed
 
 Fixed
 - Removing or updating Glassy no longer stops now and then because the taskbar helper has not quite ended. (#25)
+- The hidden taskbar also comes back when Windows has put it behind a maximized window. In full screen (F11) it stays hidden, as Windows intends. (#28)
 
 Known problem
 - Windows can refuse to start the setup EXE and say it cannot access the file. Most likely a virus scanner such as ESET holds an unknown file back until it has analysed it. Wait a few minutes and start it again. (#20)

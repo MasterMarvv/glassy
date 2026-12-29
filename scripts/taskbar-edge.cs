@@ -5,6 +5,8 @@
 // removes the empty parts of the thin strip that stays on screen while the taskbar is hidden, so the mouse only brought
 // it back in the middle of the edge. This program adds the strip again while the taskbar is hidden. As soon as the
 // taskbar slides in, it drops its region and the styler cuts the window as before.
+// Windows also puts the taskbar behind a full-screen window, and sometimes behind one that is only maximized. Then the
+// strip is covered. For a maximized window this program puts the taskbar back on top. Real full screen is left alone.
 //
 // 2. Puts the start menu and its search at the bottom of the screen, beside the taskbar.
 // Windows ends their windows at the top of the taskbar and cuts off whatever a style moves below that. So the windows
@@ -35,6 +37,8 @@ static class TaskbarEdge {
         public int Height { get { return Bottom - Top; } }
     }
     [StructLayout(LayoutKind.Sequential)]
+    struct POINT { public int X, Y; }
+    [StructLayout(LayoutKind.Sequential)]
     struct MONITORINFO { public int Size; public RECT Monitor, Work; public uint Flags; }
     [StructLayout(LayoutKind.Sequential)]
     struct MSG { public IntPtr Window; public uint Message; public IntPtr WParam, LParam; public uint Time; public int X, Y; }
@@ -57,6 +61,9 @@ static class TaskbarEdge {
     [DllImport("user32.dll")] static extern bool PostThreadMessage(uint thread, uint message, IntPtr wParam, IntPtr lParam);
     [DllImport("user32.dll")] static extern IntPtr SetTimer(IntPtr window, IntPtr id, uint milliseconds, IntPtr proc);
     [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr context);
+    [DllImport("user32.dll")] static extern IntPtr WindowFromPoint(POINT point);
+    [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr window, uint which);
+    [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr window, int index);
     [DllImport("user32.dll")] static extern uint GetDpiForWindow(IntPtr window);
     [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);
     [DllImport("kernel32.dll")] static extern uint GetCurrentThreadId();
@@ -66,8 +73,9 @@ static class TaskbarEdge {
     [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr handle);
 
     const uint EVENT_OBJECT_LOCATIONCHANGE = 0x800B, EVENT_OBJECT_UNCLOAKED = 0x8018, WM_QUIT = 0x12, WM_TIMER = 0x113;
-    const uint SWP_NOSIZE = 1, SWP_NOZORDER = 4, SWP_NOACTIVATE = 0x10;
+    const uint SWP_NOSIZE = 1, SWP_NOMOVE = 2, SWP_NOZORDER = 4, SWP_NOACTIVATE = 0x10;
     const int RGN_AND = 1, RGN_OR = 2;
+    const int GWL_STYLE = -16, GWL_EXSTYLE = -20, WS_MAXIMIZE = 0x1000000, WS_CAPTION = 0xC00000, WS_EX_TOPMOST = 8;
     const int MenuWidth = 480;      // the start menu with its margin, at 100 % scaling
 
     static readonly string[] Classes = { "Shell_TrayWnd", "Shell_SecondaryTrayWnd" };
@@ -116,6 +124,18 @@ static class TaskbarEdge {
         return GetWindowRgn(window, region) != 0 && GetRgnBox(region, out box) != 0;
     }
 
+    static void Raise(IntPtr taskbar, RECT size, RECT strip) {
+        if ((GetWindowLong(taskbar, GWL_EXSTYLE) & WS_EX_TOPMOST) != 0) return;
+        POINT middle;
+        middle.X = size.Left + (strip.Left + strip.Right) / 2;
+        middle.Y = size.Top + (strip.Top + strip.Bottom) / 2;
+        IntPtr cover = GetAncestor(WindowFromPoint(middle), 2);
+        // A browser in full screen keeps the style for maximized, but has no caption.
+        int style = GetWindowLong(cover, GWL_STYLE);
+        if ((style & WS_MAXIMIZE) == 0 || (style & WS_CAPTION) != WS_CAPTION) return;
+        SetWindowPos(taskbar, (IntPtr)(-1), 0, 0, 0, 0, SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE);
+    }
+
     static void Update(IntPtr window, bool stopping) {
         RECT size, strip, box;
         bool hidden = GetStrip(window, out size, out strip);
@@ -129,6 +149,7 @@ static class TaskbarEdge {
                 if (Widened.Remove(window) && cut) SetWindowRgn(window, IntPtr.Zero, true);
                 return;
             }
+            Raise(window, size, strip);
             // Without a region the whole strip already reacts to the mouse.
             if (!cut || (box.Left <= strip.Left && box.Top <= strip.Top && box.Right >= strip.Right && box.Bottom >= strip.Bottom)) return;
 

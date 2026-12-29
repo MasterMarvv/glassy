@@ -86,6 +86,7 @@ In der App auf „Glassy entfernen“ klicken oder `Uninstall.cmd` doppelklicken
 
 ## Gut zu wissen
 
+- **Im Vollbild (F11, Videos, Spiele)** reagiert die versteckte Taskleiste nicht auf die Maus. Das ist von Windows so vorgesehen. Mit der Windows-Taste kommt sie trotzdem hoch.
 - **Ein kleines Programm läuft mit:** `GlassyTaskbarEdge.exe` startet mit Windows und sorgt dafür, dass die versteckte Taskleiste über die ganze Breite des unteren Rands hochkommt. Außerdem setzt es Startmenü und Suche ganz nach unten neben die Taskleiste, wenn die Taskleiste in Windows auf „Links“ steht und genug Platz lässt. Der Installer übersetzt es auf deinem PC aus [scripts/taskbar-edge.cs](scripts/taskbar-edge.cs). Es hat kein Fenster und nutzt das Netz nicht.
 - **Spiele mit Anti-Cheat:** Windhawk lädt Code in laufende Programme. Manche Anti-Cheat-Systeme stören sich daran. Das Spiel in den Windhawk-Einstellungen ausschließen oder Windhawk vorher beenden.
 - **Nicht alles kann Glas werden:** Programme mit eigener Oberfläche (Chrome, Discord, Office, ...) behalten ihren festen Hintergrund.
