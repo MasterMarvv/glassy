@@ -2,6 +2,11 @@
 
 Problems and ideas are collected as [issues](https://github.com/MasterMarvv/glassy/issues). Every entry here belongs to the release that solves it.
 
+## 1.2.3
+
+Changed
+- The content area of the Settings window is glass too, like its edge and its sidebar. (#32)
+
 ## 1.2.2
 
 Fixed
