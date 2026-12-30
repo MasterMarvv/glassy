@@ -55,7 +55,11 @@
     {
       "id": "windows-11-settings-styler",
       "area": "Settings and built-in apps",
-      "settings": { "theme": "WindowGlass" },
+      "settings": {
+        "theme": "WindowGlass",
+        "controlStyles[0].target": "Microsoft.UI.Xaml.Controls.NavigationView#PermanentNavigationView > Grid#RootGrid > Grid > SplitView#RootSplitView > Grid > Grid#ContentRoot > Border > Grid#ContentGrid",
+        "controlStyles[0].styles[0]": "Background=Transparent"
+      },
       "includeCustom": [
         "CalculatorApp.exe", "Microsoft.Media.Player.exe", "SecHealthUI.exe", "Taskmgr.exe",
         "Time.exe", "VoiceRecorder.exe", "WindowsCamera.exe", "WinStore.App.exe"
